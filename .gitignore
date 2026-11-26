@@ -1,0 +1,21 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Gradle 가 HOME 을 잘못 잡을 때 생기는 캐시 폴더
+\?/
+
+# 코틀린 컴파일 세션 캐시
+.kotlin/
+hs_err_pid*.log
+
+# 빌드 로그
+gradle-*.log
+build-*.log
