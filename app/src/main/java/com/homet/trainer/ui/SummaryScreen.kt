@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +56,7 @@ fun SummaryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -107,6 +110,23 @@ fun SummaryScreen(
 
             Spacer(Modifier.height(20.dp))
 
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                StatTile(
+                    label = "예상 소모",
+                    value = "${result.kcal} kcal",
+                    modifier = Modifier.weight(1f),
+                    accent = Mint
+                )
+                StatTile(
+                    label = "움직인 시간",
+                    value = "${result.workMinutes}분",
+                    modifier = Modifier.weight(1f),
+                    accent = accent
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+
             Surface(color = Surface1, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.padding(20.dp),
@@ -116,7 +136,8 @@ fun SummaryScreen(
                         Text("오늘 누적", style = MaterialTheme.typography.labelMedium, color = Mint)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "${todaySummary.exerciseCount}개 운동 · ${todaySummary.totalSets}세트",
+                            text = "${todaySummary.exerciseCount}개 운동 · ${todaySummary.totalSets}세트" +
+                                if (todaySummary.kcal > 0) " · ${todaySummary.kcal} kcal" else "",
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -144,7 +165,7 @@ fun SummaryScreen(
                 }
             }
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(24.dp))
 
             Button(
                 onClick = onAgain,

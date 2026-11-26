@@ -231,6 +231,79 @@ object ExerciseMotions {
                 armR = 46f, foreR = 64f
             ),
             note = "앉았다 일어나며 가볍게 점프"
+        ),
+        "dumbbell_squat" to MotionScript(
+            from = Pose(
+                hipY = 0.58f, lean = 2f,
+                thighL = -6f, shinL = 4f,
+                thighR = 6f, shinR = -4f,
+                armL = 18f, foreL = 78f,
+                armR = 22f, foreR = 82f
+            ),
+            to = Pose(
+                hipY = 0.70f, lean = 18f,
+                thighL = 40f, shinL = -40f,
+                thighR = 46f, shinR = -44f,
+                armL = 24f, foreL = 84f,
+                armR = 28f, foreR = 88f
+            ),
+            note = "덤벨을 가슴 앞에 들고 앉았다 일어난다"
+        ),
+        "dumbbell_shoulder_press" to MotionScript(
+            from = Pose(
+                hipY = 0.58f, lean = 0f,
+                thighL = -5f, shinL = 3f,
+                thighR = 5f, shinR = -3f,
+                armL = 82f, foreL = 168f,
+                armR = 88f, foreR = 172f
+            ),
+            to = Pose(
+                hipY = 0.58f, lean = 0f,
+                thighL = -5f, shinL = 3f,
+                thighR = 5f, shinR = -3f,
+                armL = -150f, foreL = -158f,
+                armR = 150f, foreR = 158f
+            ),
+            note = "덤벨을 머리 위로 밀어 올렸다 내린다"
+        ),
+        "dumbbell_curl" to MotionScript(
+            from = STAND.copy(armL = -4f, foreL = 6f, armR = 4f, foreR = -6f),
+            to = STAND.copy(armL = 2f, foreL = 132f, armR = 6f, foreR = 128f),
+            note = "팔꿈치를 고정한 채 덤벨을 들어 올린다"
+        ),
+        "dumbbell_bent_over_row" to MotionScript(
+            from = Pose(
+                hipY = 0.62f, lean = 52f,
+                thighL = -22f, shinL = -44f,
+                thighR = -18f, shinR = -40f,
+                armL = 6f, foreL = 10f,
+                armR = 10f, foreR = 14f
+            ),
+            to = Pose(
+                hipY = 0.62f, lean = 54f,
+                thighL = -22f, shinL = -44f,
+                thighR = -18f, shinR = -40f,
+                armL = -32f, foreL = -118f,
+                armR = -28f, foreR = -114f
+            ),
+            note = "상체를 숙인 채 덤벨을 갈비뼈 옆으로 당긴다"
+        ),
+        "dumbbell_deadlift" to MotionScript(
+            from = Pose(
+                hipY = 0.58f, lean = 2f,
+                thighL = -5f, shinL = 3f,
+                thighR = 5f, shinR = -3f,
+                armL = 2f, foreL = 4f,
+                armR = 6f, foreR = 8f
+            ),
+            to = Pose(
+                hipY = 0.66f, lean = 54f,
+                thighL = -26f, shinL = -46f,
+                thighR = -22f, shinR = -42f,
+                armL = 4f, foreL = 6f,
+                armR = 8f, foreR = 10f
+            ),
+            note = "엉덩이를 뒤로 빼며 덤벨을 다리 앞으로 내린다"
         )
     )
 

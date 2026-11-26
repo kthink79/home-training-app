@@ -28,6 +28,95 @@ import com.homet.trainer.ui.theme.Mint
 import com.homet.trainer.ui.theme.Surface2
 import com.homet.trainer.ui.theme.TextMuted
 
+/** 캐릭터 선택 칩(루틴 시작·설정에서 사용). */
+@Composable
+fun CharacterChip(
+    character: com.homet.trainer.data.TrainerCharacter,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val accent = com.homet.trainer.ui.theme.accentColor(character.accent)
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        color = if (selected) accent.copy(alpha = 0.18f) else Surface2,
+        modifier = Modifier.width(116.dp)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(character.emoji, fontSize = 24.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = character.name,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
+            Text(
+                text = character.specialty,
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted,
+                maxLines = 2
+            )
+        }
+    }
+}
+
+/** 루틴 편집용 작은 - 값 + 조절기. */
+@Composable
+fun MiniStepper(
+    label: String,
+    value: String,
+    onMinus: () -> Unit,
+    onPlus: () -> Unit,
+    minusEnabled: Boolean = true,
+    plusEnabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted,
+            modifier = Modifier.weight(1f)
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                onClick = onMinus,
+                enabled = minusEnabled,
+                shape = CircleShape,
+                color = Surface2,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text("−", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(64.dp)
+            )
+            Surface(
+                onClick = onPlus,
+                enabled = plusEnabled,
+                shape = CircleShape,
+                color = Surface2,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text("+", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
+    }
+}
+
 /** 작은 배지. */
 @Composable
 fun Pill(

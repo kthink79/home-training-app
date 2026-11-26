@@ -61,10 +61,12 @@ import com.homet.trainer.ui.theme.accentColor
 fun SetupSheet(
     exercise: Exercise,
     quietMode: Boolean,
+    videoVersion: Int = 0,
     onDismiss: () -> Unit,
     onStart: (TrainerCharacter, SessionConfig) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val context = androidx.compose.ui.platform.LocalContext.current
     var characterId by remember { mutableStateOf(TrainerCharacters.mint.id) }
     var sets by remember { mutableIntStateOf(3) }
     var reps by remember { mutableIntStateOf(exercise.defaultReps.coerceIn(SessionConfig.MIN_REPS, SessionConfig.MAX_REPS)) }
@@ -73,7 +75,10 @@ fun SetupSheet(
     var speedIndex by remember { mutableIntStateOf(1) }
 
     val character = TrainerCharacters.byId(characterId)
-    val hasVideo = ExerciseVideoRegistry.hasShippedVideo(character.id, exercise.id)
+    val videoSource = remember(character.id, exercise.id, videoVersion) {
+        ExerciseVideoRegistry.resolveSource(context, character.id, exercise.id)
+    }
+    val hasVideo = videoSource.hasVideo
     val accent = accentColor(character.accent)
 
     ModalBottomSheet(
@@ -103,7 +108,7 @@ fun SetupSheet(
                     Text(exercise.name, style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "${exercise.group.label} · ${exercise.targets} · ${exercise.moveType.label}형",
+                        text = "${exercise.group.label} · ${exercise.equipment.label} · ${exercise.targets} · ${exercise.moveType.label}형",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextMuted
                     )
@@ -123,6 +128,20 @@ fun SetupSheet(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 2.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "🫁 " + exercise.breathingTip.ifBlank { "숨을 참지 말고 편하게 호흡하세요" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Mint
+                    )
+                    if (!exercise.lowBackNote.isNullOrBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "🩺 " + exercise.lowBackNote,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = WarnAmber
                         )
                     }
                 }
@@ -160,7 +179,7 @@ fun SetupSheet(
             ) {
                 Text(
                     text = if (hasVideo) {
-                        "${character.name}의 ${exercise.name} 영상으로 진행해요 (속도에 맞춰 재생)"
+                        "${character.name}의 ${exercise.name} ${ExerciseVideoRegistry.sourceLabel(videoSource)}으로 진행해요 (속도에 맞춰 재생)"
                     } else {
                         "${character.name} 영상은 준비 중이에요. 지금은 움직이는 모션 가이드로 진행해요."
                     },

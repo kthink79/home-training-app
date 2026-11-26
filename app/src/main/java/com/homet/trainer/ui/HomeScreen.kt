@@ -24,7 +24,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,13 +37,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.homet.trainer.data.Equipment
 import com.homet.trainer.data.Exercise
 import com.homet.trainer.data.ExerciseCatalog
 import com.homet.trainer.data.MuscleGroup
 import com.homet.trainer.data.WorkoutRecords
+import com.homet.trainer.data.WorkoutStats
 import com.homet.trainer.ui.theme.Mint
 import com.homet.trainer.ui.theme.MintDark
 import com.homet.trainer.ui.theme.OutlineSoft
@@ -54,7 +54,7 @@ import com.homet.trainer.ui.theme.TextMuted
 import com.homet.trainer.ui.theme.WarnAmber
 
 /**
- * 홈: 부위 필터 + 층간 소음 모드 + 운동 카드.
+ * 홈: 오늘 현황 + 부위/장비/허리 필터 + 운동 카드.
  */
 @Composable
 fun HomeScreen(
@@ -62,88 +62,176 @@ fun HomeScreen(
     quietMode: Boolean,
     onQuietModeChange: (Boolean) -> Unit,
     refreshKey: Int,
-    onPickExercise: (Exercise) -> Unit
+    contentPadding: PaddingValues,
+    onPickExercise: (Exercise) -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenVideoManager: () -> Unit
 ) {
     var groupName by rememberSaveable { mutableStateOf<String?>(null) }
+    var equipmentName by rememberSaveable { mutableStateOf<String?>(null) }
+    var lowBackOnly by rememberSaveable { mutableStateOf(false) }
+
     val selectedGroup = groupName?.let { runCatching { MuscleGroup.valueOf(it) }.getOrNull() }
-    val exercises = remember(selectedGroup) { ExerciseCatalog.byGroup(selectedGroup) }
+    val selectedEquipment = equipmentName?.let { runCatching { Equipment.valueOf(it) }.getOrNull() }
+    val exercises = remember(selectedGroup, selectedEquipment, lowBackOnly) {
+        ExerciseCatalog.filtered(selectedGroup, selectedEquipment, lowBackOnly)
+    }
+
     val summary = remember(refreshKey) { records.daySummary() }
+    val streak = remember(refreshKey) { WorkoutStats.streak(records.allDates()) }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            item { HomeHeader() }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = contentPadding.calculateTopPadding() + 12.dp,
+            bottom = contentPadding.calculateBottomPadding() + 20.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item { HomeHeader(onOpenSettings = onOpenSettings) }
 
-            item {
-                TodayCard(
-                    exerciseCount = summary.exerciseCount,
-                    totalSets = summary.totalSets
-                )
-            }
+        item {
+            TodayCard(
+                exerciseCount = summary.exerciseCount,
+                totalSets = summary.totalSets,
+                kcal = summary.kcal,
+                streak = streak
+            )
+        }
 
-            item {
-                QuietModeCard(quietMode = quietMode, onQuietModeChange = onQuietModeChange)
-            }
+        item {
+            QuietModeCard(quietMode = quietMode, onQuietModeChange = onQuietModeChange)
+        }
 
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item {
-                        GroupChip(
-                            label = "전체",
-                            selected = selectedGroup == null,
-                            onClick = { groupName = null }
-                        )
-                    }
-                    items(MuscleGroup.entries.toList()) { group ->
-                        GroupChip(
-                            label = "${group.emoji} ${group.label}",
-                            selected = selectedGroup == group,
-                            onClick = { groupName = group.name }
-                        )
-                    }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    GroupChip(
+                        label = "전체 부위",
+                        selected = selectedGroup == null,
+                        onClick = { groupName = null }
+                    )
                 }
-            }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    SectionLabel("${exercises.size}종 맨몸 운동")
-                    Text(
-                        text = if (quietMode) "무소음 대체 동작 표시 중" else "카드를 눌러 시작",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (quietMode) Mint else TextMuted
+                items(MuscleGroup.entries.toList()) { group ->
+                    GroupChip(
+                        label = "${group.emoji} ${group.label}",
+                        selected = selectedGroup == group,
+                        onClick = { groupName = group.name }
                     )
                 }
             }
+        }
 
-            items(exercises, key = { it.id }) { exercise ->
-                ExerciseCard(
-                    exercise = exercise,
-                    quietMode = quietMode,
-                    onClick = { onPickExercise(exercise) }
-                )
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    GroupChip(
+                        label = "전체 장비",
+                        selected = selectedEquipment == null,
+                        onClick = { equipmentName = null }
+                    )
+                }
+                items(Equipment.entries.toList()) { equipment ->
+                    GroupChip(
+                        label = "${equipment.emoji} ${equipment.label}",
+                        selected = selectedEquipment == equipment,
+                        onClick = { equipmentName = equipment.name }
+                    )
+                }
+                item {
+                    GroupChip(
+                        label = "🩺 허리 부담 적은",
+                        selected = lowBackOnly,
+                        onClick = { lowBackOnly = !lowBackOnly },
+                        selectedColor = WarnAmber
+                    )
+                }
             }
+        }
 
-            item {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SectionLabel("${exercises.size}종 운동 · 전체 ${ExerciseCatalog.totalCount}종")
                 Text(
-                    text = "영상은 res/raw 에 {캐릭터}_{운동}.mp4 를 넣으면 자동으로 재생됩니다.\n지금은 스쿼트에 민트 코치 샘플 영상이 들어 있어요.",
+                    text = when {
+                        quietMode -> "무소음 대체 동작 표시 중"
+                        lowBackOnly -> "허리 부담 적은 종목만"
+                        selectedEquipment != null -> "${selectedEquipment.label} 운동만"
+                        else -> "카드를 눌러 시작"
+                    },
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted,
-                    modifier = Modifier.padding(top = 8.dp)
+                    color = if (quietMode || lowBackOnly) Mint else TextMuted
                 )
             }
+        }
+
+        if (exercises.isEmpty()) {
+            item {
+                Surface(color = Surface1, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "이 조합에 맞는 운동이 없어요. 필터를 하나 풀어 보세요.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextMuted,
+                        modifier = Modifier.padding(18.dp)
+                    )
+                }
+            }
+        }
+
+        items(exercises, key = { it.id }) { exercise ->
+            ExerciseCard(
+                exercise = exercise,
+                quietMode = quietMode,
+                onClick = { onPickExercise(exercise) }
+            )
+        }
+
+        item {
+            Surface(
+                onClick = onOpenVideoManager,
+                shape = RoundedCornerShape(20.dp),
+                color = Surface1,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("🎬", fontSize = 22.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("영상 관리", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            text = "폰의 .mp4 를 {캐릭터}_{운동}.mp4 이름으로 바로 연결",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextMuted
+                        )
+                    }
+                    Text("›", style = MaterialTheme.typography.headlineSmall, color = TextMuted)
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "영상 파일명 규칙은 {캐릭터ID}_{운동ID}.mp4 (예: mint_squat.mp4) 이에요. " +
+                    "Game Video Studio 에서 만든 파일을 그대로 가져올 수 있어요.",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
 }
 
 @Composable
-private fun HomeHeader() {
+private fun HomeHeader(onOpenSettings: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -156,24 +244,21 @@ private fun HomeHeader() {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "매일 조금씩, 집에서 하는 맨몸 운동",
+                text = "맨몸 14종 + 아령 5종, 집에서 매일 조금씩",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextMuted
             )
         }
-        Box(
-            modifier = Modifier
-                .size(58.dp)
-                .background(Mint.copy(alpha = 0.15f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("🏋️", fontSize = 28.sp)
+        Surface(onClick = onOpenSettings, shape = CircleShape, color = Surface1, modifier = Modifier.size(52.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Text("⚙️", fontSize = 22.sp)
+            }
         }
     }
 }
 
 @Composable
-private fun TodayCard(exerciseCount: Int, totalSets: Int) {
+private fun TodayCard(exerciseCount: Int, totalSets: Int, kcal: Int, streak: Int) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -194,24 +279,32 @@ private fun TodayCard(exerciseCount: Int, totalSets: Int) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = if (totalSets == 0) "첫 운동을 가볍게 시작해 볼까요?" else "잘하고 있어요! 한 번 더 해 볼까요?",
+                    text = if (totalSets == 0) {
+                        "첫 운동을 가볍게 시작해 볼까요?"
+                    } else {
+                        "예상 ${kcal} kcal · 연속 ${streak}일째"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMuted
                 )
             }
             Box(
                 modifier = Modifier
-                    .size(72.dp)
+                    .size(74.dp)
                     .background(Mint.copy(alpha = 0.16f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "$exerciseCount",
-                        style = MaterialTheme.typography.headlineMedium,
+                        text = if (streak > 0) "🔥" else "$exerciseCount",
+                        style = if (streak > 0) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
                         color = Mint
                     )
-                    Text("운동", style = MaterialTheme.typography.labelSmall, color = Mint.copy(alpha = 0.8f))
+                    Text(
+                        text = if (streak > 0) "${streak}일 연속" else "운동",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Mint.copy(alpha = 0.8f)
+                    )
                 }
             }
         }
@@ -252,7 +345,12 @@ private fun QuietModeCard(quietMode: Boolean, onQuietModeChange: (Boolean) -> Un
 }
 
 @Composable
-private fun GroupChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun GroupChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    selectedColor: Color = Mint
+) {
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -267,14 +365,14 @@ private fun GroupChip(label: String, selected: Boolean, onClick: () -> Unit) {
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Surface1,
             labelColor = TextMuted,
-            selectedContainerColor = Mint,
+            selectedContainerColor = selectedColor,
             selectedLabelColor = Color(0xFF06231C)
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = selected,
             borderColor = OutlineSoft,
-            selectedBorderColor = Mint
+            selectedBorderColor = selectedColor
         )
     )
 }
@@ -294,7 +392,10 @@ private fun ExerciseCard(exercise: Exercise, quietMode: Boolean, onClick: () -> 
             Box(
                 modifier = Modifier
                     .size(60.dp)
-                    .background(Mint.copy(alpha = 0.12f), CircleShape),
+                    .background(
+                        (if (exercise.isDumbbell) WarnAmber else Mint).copy(alpha = 0.12f),
+                        CircleShape
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(exercise.group.emoji, fontSize = 27.sp)
@@ -315,13 +416,21 @@ private fun ExerciseCard(exercise: Exercise, quietMode: Boolean, onClick: () -> 
                     color = TextMuted
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Pill(text = exercise.defaultGoalLabel)
+                    if (exercise.isDumbbell) {
+                        Pill(text = "🏋️ 아령", color = WarnAmber)
+                    }
                     when {
                         quietMode && exercise.quietAlternative != null ->
                             Pill(text = "🤫 무소음", color = WarnAmber)
+
                         exercise.hasSampleVideo ->
                             Pill(text = "영상", color = Mint, filled = true)
+
                         else ->
                             Pill(text = "모션 가이드", color = TextMuted)
                     }

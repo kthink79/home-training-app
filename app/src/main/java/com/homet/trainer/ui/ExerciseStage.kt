@@ -1,0 +1,160 @@
+package com.homet.trainer.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.homet.trainer.data.Exercise
+import com.homet.trainer.data.ExerciseVideoRegistry
+import com.homet.trainer.data.TrainerCharacter
+import com.homet.trainer.data.VideoSource
+import com.homet.trainer.ui.motion.MotionGuide
+import com.homet.trainer.ui.theme.Mint
+import com.homet.trainer.ui.theme.Surface2
+import com.homet.trainer.ui.theme.TextMuted
+
+/**
+ * 트레이닝·코스 화면이 함께 쓰는 운동 무대.
+ * 영상(사용자 영상 → 앱 영상)이 있으면 반복 재생하고, 없으면 모션 가이드를 보여 준다.
+ */
+@Composable
+fun ExerciseStage(
+    exercise: Exercise,
+    character: TrainerCharacter,
+    accent: Color,
+    source: VideoSource,
+    speed: Float,
+    playing: Boolean,
+    cycleFraction: Float,
+    paused: Boolean,
+    modifier: Modifier = Modifier,
+    aspectRatio: Float = 16f / 9f,
+    overlayText: String? = null
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(aspectRatio)
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.verticalGradient(listOf(Surface2, Color(0xFF0A1014))))
+    ) {
+        when (source) {
+            is VideoSource.Custom -> LoopVideo(
+                file = source.file,
+                speed = speed,
+                playing = playing,
+                modifier = Modifier.fillMaxSize()
+            )
+
+            is VideoSource.Raw -> LoopVideo(
+                rawResId = source.resId,
+                speed = speed,
+                playing = playing,
+                modifier = Modifier.fillMaxSize()
+            )
+
+            VideoSource.Motion -> MotionGuide(
+                exerciseId = exercise.id,
+                accent = accent,
+                phase = cycleFraction,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Pill(text = "${character.emoji} ${character.name}", color = accent, filled = true)
+            Pill(
+                text = if (source.hasVideo) {
+                    "${ExerciseVideoRegistry.sourceLabel(source)} ${"%.2f".format(speed).trimEnd('0').trimEnd('.')}x"
+                } else {
+                    "모션 가이드"
+                },
+                color = if (source.hasVideo) Mint else TextMuted
+            )
+        }
+
+        if (paused) {
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("일시정지", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+            }
+        }
+
+        if (overlayText != null) {
+            Text(
+                text = overlayText,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.9f),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(Color.Black.copy(alpha = 0.38f))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                textAlign = TextAlign.Center
+            )
+        } else if (source is VideoSource.Motion) {
+            Text(
+                text = exercise.formPoints.firstOrNull().orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.85f),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(Color.Black.copy(alpha = 0.35f))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+/** 준비 카운트다운·일시정지 위에 겹치는 큰 숫자. */
+@Composable
+fun CountdownOverlay(number: Int, label: String, accent: Color) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.62f)),
+        contentAlignment = Alignment.Center
+    ) {
+        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White.copy(alpha = 0.85f)
+            )
+            Text(
+                text = "$number",
+                style = MaterialTheme.typography.displayLarge,
+                color = accent,
+                fontSize = 96.sp
+            )
+            Text(
+                text = "자세를 잡고 호흡을 고르세요",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.7f)
+            )
+        }
+    }
+}

@@ -1,29 +1,54 @@
 package com.homet.trainer.data
 
 import android.content.Context
+import java.io.File
+
+/** 트레이닝 화면이 실제로 재생할 영상 출처. */
+sealed interface VideoSource {
+    /** 폰에서 가져온 사용자 영상(filesDir/custom_videos). */
+    data class Custom(val file: File) : VideoSource
+
+    /** 앱에 들어 있는 res/raw 영상. */
+    data class Raw(val resId: Int) : VideoSource
+
+    /** 영상이 없어 Compose 모션 가이드로 대체. */
+    data object Motion : VideoSource
+
+    val hasVideo: Boolean get() = this is Custom || this is Raw
+}
 
 /**
  * (캐릭터, 운동) → 영상 리소스 매핑.
  *
- * 영상은 `app/src/main/res/raw/` 아래에 `{characterId}_{exerciseId}.mp4` 이름으로 넣는다.
- *  - mint_squat.mp4  (민트 코치 + 스쿼트) ← v0.1.0에 포함된 샘플
- *  - luna_jumping_jack.mp4, theo_plank.mp4 …
+ * 찾는 순서(v0.2.0):
+ *  1. `filesDir/custom_videos/{characterId}_{exerciseId}.mp4` (폰에서 가져온 영상)
+ *  2. `res/raw/{characterId}_{exerciseId}` (앱 내장 캐릭터 전용)
+ *  3. `res/raw/{exerciseId}` (앱 내장 공용)
+ *  4. 없으면 Compose 모션 가이드
  *
- * 캐릭터 전용 영상이 없으면 같은 이름 규칙의 공용 영상(`{exerciseId}.mp4`)을 찾고,
- * 그것도 없으면 null을 돌려주어 Compose 모션 가이드로 대체한다.
- * 파일만 추가하면 코드 수정 없이 다음 실행부터 바로 재생된다.
+ * 파일 이름 규칙은 Game Video Studio 출력과 같다 — `mint_squat.mp4` 를 그대로 넣으면 된다.
  */
 object ExerciseVideoRegistry {
 
-    /** 찾아보는 우선순위: 캐릭터 전용 → 공용. */
+    /** res/raw 후보 이름(우선순위): 캐릭터 전용 → 공용. */
     fun candidates(characterId: String, exerciseId: String): List<String> = listOf(
         "${characterId}_${exerciseId}",
+        exerciseId
+    )
+
+    /** 사용자 영상 보관함에서 찾을 이름(확장자 제외, 우선순위): 캐릭터 전용 → 공용. */
+    fun customCandidates(characterId: String, exerciseId: String): List<String> = listOf(
+        VideoNaming.fileName(characterId, exerciseId).removeSuffix(VideoNaming.EXTENSION),
         exerciseId
     )
 
     /** 사용 가능한 리소스 이름 목록을 받아 실제로 쓸 영상 이름을 고른다(테스트용 순수 함수). */
     fun resolve(characterId: String, exerciseId: String, available: Set<String>): String? =
         candidates(characterId, exerciseId).firstOrNull { it in available }
+
+    /** 사용자 영상 보관함 파일 이름 집합에서 고를 이름(테스트용 순수 함수). */
+    fun resolveCustomName(characterId: String, exerciseId: String, available: Set<String>): String? =
+        customCandidates(characterId, exerciseId).firstOrNull { it in available }
 
     /** 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명). */
     val shippedNames: Set<String> = setOf("mint_squat")
@@ -43,4 +68,29 @@ object ExerciseVideoRegistry {
     /** 카드 배지에 쓸 "이 캐릭터로 영상 재생 가능" 여부(빌드에 들어 있는 영상 기준). */
     fun hasShippedVideo(characterId: String, exerciseId: String): Boolean =
         resolve(characterId, exerciseId, shippedNames) != null
+
+    /** 사용자 영상까지 포함해 실제 재생할 출처를 고른다. */
+    fun resolveSource(
+        context: Context,
+        characterId: String,
+        exerciseId: String,
+        availableCustom: Set<String>? = null
+    ): VideoSource {
+        val names = availableCustom ?: CustomVideoStore(context).nameSet()
+        val customName = resolveCustomName(characterId, exerciseId, names)
+        if (customName != null) {
+            val file = File(File(context.filesDir, CustomVideoStore.DIR_NAME), "$customName${VideoNaming.EXTENSION}")
+            if (file.isFile && file.length() > 0) return VideoSource.Custom(file)
+        }
+        val raw = rawResId(context, characterId, exerciseId)
+        if (raw != 0) return VideoSource.Raw(raw)
+        return VideoSource.Motion
+    }
+
+    /** 화면 배지 문구. */
+    fun sourceLabel(source: VideoSource): String = when (source) {
+        is VideoSource.Custom -> "내 영상"
+        is VideoSource.Raw -> "앱 영상"
+        VideoSource.Motion -> "모션 가이드"
+    }
 }
