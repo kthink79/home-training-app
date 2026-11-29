@@ -5,17 +5,22 @@ import com.homet.trainer.data.Exercise
 import com.homet.trainer.data.MoveType
 import com.homet.trainer.data.Routine
 import com.homet.trainer.data.TrainerCharacter
+import com.homet.trainer.session.CourseSnapshot
 import com.homet.trainer.session.SessionConfig
+import com.homet.trainer.session.SessionSnapshot
 
 /** 화면 이동 상태. */
 sealed interface Screen {
-    /** 홈·루틴·기록 탭을 담는 첫 화면. */
+    /** 홈·루틴·챌린지·기록 탭을 담는 첫 화면. */
     data object Home : Screen
 
     data class Workout(
         val exercise: Exercise,
         val character: TrainerCharacter,
-        val config: SessionConfig
+        val config: SessionConfig,
+        /** '이어하기'로 들어왔을 때 복원할 엔진 스냅샷. */
+        val resume: SessionSnapshot? = null,
+        val resumeElapsedMillis: Long = 0L
     ) : Screen
 
     data class Summary(val result: TrainingResult) : Screen
@@ -23,7 +28,10 @@ sealed interface Screen {
     /** 루틴(코스) 실행. */
     data class Course(
         val routine: Routine,
-        val character: TrainerCharacter
+        val character: TrainerCharacter,
+        /** 30일 챌린지 코스면 챌린지 id(끝나면 출석 도장). */
+        val challengeId: String? = null,
+        val resume: CourseSnapshot? = null
     ) : Screen
 
     data class CourseSummary(val result: CourseResult) : Screen
@@ -36,6 +44,7 @@ sealed interface Screen {
 enum class HomeTab(val label: String, val emoji: String) {
     HOME("홈", "🏠"),
     ROUTINES("루틴", "📋"),
+    CHALLENGES("챌린지", "🏅"),
     RECORDS("기록", "📅")
 }
 

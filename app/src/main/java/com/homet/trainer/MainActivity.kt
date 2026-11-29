@@ -23,11 +23,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
+import com.homet.trainer.data.Challenge
+import com.homet.trainer.data.ChallengeCatalog
+import com.homet.trainer.data.ChallengeStore
 import com.homet.trainer.data.Exercise
+import com.homet.trainer.data.ExerciseCatalog
 import com.homet.trainer.data.Routine
 import com.homet.trainer.data.RoutineStore
+import com.homet.trainer.data.TrainerCharacter
+import com.homet.trainer.data.TrainerCharacters
 import com.homet.trainer.data.TrainingSettings
 import com.homet.trainer.data.WorkoutRecords
+import com.homet.trainer.session.ResumeState
+import com.homet.trainer.session.ResumeStore
+import com.homet.trainer.ui.ChallengeScreen
 import com.homet.trainer.ui.CoursePlayerScreen
 import com.homet.trainer.ui.CourseSummaryScreen
 import com.homet.trainer.ui.HomeScreen
@@ -71,6 +80,8 @@ fun HomeTrainerApp() {
     val records = remember { WorkoutRecords(context) }
     val routines = remember { RoutineStore(context) }
     val settings = remember { TrainingSettings(context) }
+    val challenges = remember { ChallengeStore(context) }
+    val resumeStore = remember { ResumeStore(context) }
 
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var tabName by rememberSaveable { mutableStateOf(HomeTab.HOME.name) }
@@ -81,10 +92,37 @@ fun HomeTrainerApp() {
     var setupExercise by remember { mutableStateOf<Exercise?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     var startRoutine by remember { mutableStateOf<Routine?>(null) }
+    var startChallenge by remember { mutableStateOf<Challenge?>(null) }
     var editingRoutine by remember { mutableStateOf<Routine?>(null) }
     var creatingRoutine by remember { mutableStateOf(false) }
 
     val tab = runCatching { HomeTab.valueOf(tabName) }.getOrDefault(HomeTab.HOME)
+    // 홈으로 돌아올 때마다 '이어하기' 상태를 다시 읽는다.
+    val resume = remember(refreshKey, screen) { resumeStore.load() }
+
+    /** 저장된 '이어하기' 상태를 실제 화면으로 되살린다. */
+    fun screenForResume(state: ResumeState): Screen? {
+        val character: TrainerCharacter = TrainerCharacters.byId(state.characterId)
+        if (state.isCourse) {
+            val snapshot = state.course ?: return null
+            val routine = ChallengeCatalog.byId(state.challengeId)?.routine
+                ?: ChallengeCatalog.byRoutineId(state.routineId)?.routine
+                ?: routines.byId(state.routineId)
+                ?: return null
+            val challengeId = state.challengeId.takeIf { it.isNotBlank() }
+                ?: ChallengeCatalog.byRoutineId(routine.id)?.id
+            return Screen.Course(routine, character, challengeId = challengeId, resume = snapshot)
+        }
+        val exercise = ExerciseCatalog.byId(state.exerciseId) ?: return null
+        val config = state.config ?: return null
+        return Screen.Workout(
+            exercise = exercise,
+            character = character,
+            config = config,
+            resume = state.session,
+            resumeElapsedMillis = state.elapsedMillis
+        )
+    }
 
     BackHandler(enabled = screen != Screen.Home || tab != HomeTab.HOME) {
         when {
@@ -104,9 +142,24 @@ fun HomeTrainerApp() {
                 onTab = { tabName = it.name },
                 records = records,
                 routines = routines,
+                challenges = challenges,
                 quietMode = quietMode,
                 onQuietModeChange = { quietMode = it },
                 refreshKey = refreshKey,
+                resume = resume,
+                onResume = {
+                    resume?.let { state ->
+                        screenForResume(state)?.let { restored ->
+                            resumeStore.clear()
+                            screen = restored
+                        }
+                    }
+                },
+                onDiscardResume = {
+                    resumeStore.clear()
+                    refreshKey++
+                },
+                onOpenChallenges = { tabName = HomeTab.CHALLENGES.name },
                 onPickExercise = { setupExercise = it },
                 onOpenSettings = { showSettings = true },
                 onOpenVideoManager = { screen = Screen.VideoManager },
@@ -116,6 +169,10 @@ fun HomeTrainerApp() {
                 onDeleteRoutine = {
                     routines.delete(it.id)
                     refreshKey++
+                },
+                onStartChallenge = { challenge ->
+                    challenges.start(challenge.id)
+                    startChallenge = challenge
                 }
             )
 
@@ -151,6 +208,21 @@ fun HomeTrainerApp() {
                 )
             }
 
+            startChallenge?.let { challenge ->
+                RoutineStartSheet(
+                    routine = challenge.routine,
+                    onDismiss = { startChallenge = null },
+                    onStart = { character ->
+                        startChallenge = null
+                        screen = Screen.Course(
+                            routine = challenge.routine,
+                            character = character,
+                            challengeId = challenge.id
+                        )
+                    }
+                )
+            }
+
             if (creatingRoutine || editingRoutine != null) {
                 RoutineEditorSheet(
                     initial = editingRoutine,
@@ -175,6 +247,9 @@ fun HomeTrainerApp() {
                 config = current.config,
                 settings = settings,
                 refreshToken = videoToken,
+                resumeSnapshot = current.resume,
+                resumeElapsedMillis = current.resumeElapsedMillis,
+                resumeStore = resumeStore,
                 onDone = { result ->
                     if (result.completedSets > 0) {
                         records.addCompletion(
@@ -212,6 +287,9 @@ fun HomeTrainerApp() {
                 character = current.character,
                 settings = settings,
                 refreshToken = videoToken,
+                challengeId = current.challengeId,
+                resumeSnapshot = current.resume,
+                resumeStore = resumeStore,
                 onDone = { result ->
                     if (result.totalSets > 0) {
                         records.addCourse(
@@ -219,6 +297,7 @@ fun HomeTrainerApp() {
                             kcal = result.kcal,
                             minutes = result.workMinutes
                         )
+                        current.challengeId?.let { id -> challenges.stamp(id) }
                     }
                     refreshKey++
                     screen = Screen.CourseSummary(result)
@@ -254,16 +333,22 @@ private fun HomeTabs(
     onTab: (HomeTab) -> Unit,
     records: WorkoutRecords,
     routines: RoutineStore,
+    challenges: ChallengeStore,
     quietMode: Boolean,
     onQuietModeChange: (Boolean) -> Unit,
     refreshKey: Int,
+    resume: ResumeState?,
+    onResume: () -> Unit,
+    onDiscardResume: () -> Unit,
+    onOpenChallenges: () -> Unit,
     onPickExercise: (Exercise) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenVideoManager: () -> Unit,
     onStartRoutine: (Routine) -> Unit,
     onCreateRoutine: () -> Unit,
     onEditRoutine: (Routine) -> Unit,
-    onDeleteRoutine: (Routine) -> Unit
+    onDeleteRoutine: (Routine) -> Unit,
+    onStartChallenge: (Challenge) -> Unit
 ) {
     Scaffold(
         containerColor = AppBg,
@@ -294,6 +379,10 @@ private fun HomeTabs(
                 onQuietModeChange = onQuietModeChange,
                 refreshKey = refreshKey,
                 contentPadding = padding,
+                resume = resume,
+                onResume = onResume,
+                onDiscardResume = onDiscardResume,
+                onOpenChallenges = onOpenChallenges,
                 onPickExercise = onPickExercise,
                 onOpenSettings = onOpenSettings,
                 onOpenVideoManager = onOpenVideoManager
@@ -307,6 +396,13 @@ private fun HomeTabs(
                 onCreate = onCreateRoutine,
                 onEdit = onEditRoutine,
                 onDelete = onDeleteRoutine
+            )
+
+            HomeTab.CHALLENGES -> ChallengeScreen(
+                store = challenges,
+                refreshKey = refreshKey,
+                contentPadding = padding,
+                onStart = onStartChallenge
             )
 
             HomeTab.RECORDS -> RecordsScreen(

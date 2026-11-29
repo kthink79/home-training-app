@@ -62,6 +62,60 @@ object VideoNaming {
                 }
             }
     }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/')
+
+    /** 선택한 파일의 크기(바이트). 알 수 없으면 null. */
+    fun sizeOf(context: Context, uri: Uri): Long? = runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+            ?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (index >= 0 && !cursor.isNull(index)) cursor.getLong(index) else null
+                } else {
+                    null
+                }
+            }
+    }.getOrNull()
+
+    /** 사람이 읽는 용량 표기(1.2GB / 340MB). */
+    fun formatBytes(bytes: Long): String {
+        if (bytes <= 0L) return "0MB"
+        val mb = bytes / 1024.0 / 1024.0
+        return if (mb >= 1024) String.format(java.util.Locale.US, "%.1fGB", mb / 1024) else "${Math.round(mb)}MB"
+    }
+}
+
+/** 가져오기 전 용량 점검 결과. */
+data class ImportCheck(val allowed: Boolean, val message: String? = null)
+
+/**
+ * 영상 가져오기 전에 용량을 먼저 확인한다(복사 전에 최대 400MB를 넘는지 안내).
+ * 순수 함수라 단위 테스트로 확인한다.
+ */
+object VideoImportGuard {
+
+    const val MAX_BYTES = 400L * 1024 * 1024
+
+    /** 이 이상이면 "시간이 걸릴 수 있어요" 안내에 함께 보여 준다. */
+    const val SLOW_BYTES = 150L * 1024 * 1024
+
+    fun check(sizeBytes: Long?): ImportCheck {
+        if (sizeBytes == null || sizeBytes <= 0L) return ImportCheck(true)
+        if (sizeBytes > MAX_BYTES) {
+            return ImportCheck(
+                allowed = false,
+                message = "영상이 너무 커요(${VideoNaming.formatBytes(sizeBytes)}). " +
+                    "한 편당 최대 ${VideoNaming.formatBytes(MAX_BYTES)}까지 넣을 수 있어요"
+            )
+        }
+        return ImportCheck(true)
+    }
+
+    fun slowHint(sizeBytes: Long?): String? =
+        if (sizeBytes != null && sizeBytes > SLOW_BYTES) {
+            "큰 영상(${VideoNaming.formatBytes(sizeBytes)})이라 복사에 시간이 걸릴 수 있어요"
+        } else {
+            null
+        }
 }
 
 /**
@@ -91,10 +145,13 @@ class CustomVideoStore(context: Context) {
 
     /**
      * SAF Uri 의 내용을 목적지 파일로 복사한다.
+     * 반드시 `Dispatchers.IO` 같은 백그라운드에서 부른다(최대 400MB).
+     *
+     * @param onProgress 지금까지 복사한 바이트(용량을 모르면 전체 크기를 -1로 준다)
      * @return 복사한 바이트 수
      * @throws IllegalStateException 스트림을 열 수 없거나 용량이 너무 클 때
      */
-    fun importFromUri(uri: Uri, target: File): Long {
+    fun importFromUri(uri: Uri, target: File, onProgress: ((Long) -> Unit)? = null): Long {
         val input = appContext.contentResolver.openInputStream(uri)
             ?: throw IllegalStateException("파일을 열 수 없습니다: $uri")
         input.use { source ->
@@ -112,6 +169,7 @@ class CustomVideoStore(context: Context) {
                         throw IllegalStateException("영상이 너무 큽니다(최대 ${MAX_BYTES / 1024 / 1024}MB)")
                     }
                     out.write(buffer, 0, read)
+                    onProgress?.invoke(total)
                 }
             }
             if (temp.length() <= 0L) {
@@ -130,7 +188,17 @@ class CustomVideoStore(context: Context) {
 
     fun delete(file: File): Boolean = runCatching { file.delete() }.getOrDefault(false)
 
+    /** 여러 파일을 한 번에 지운다. 지운 개수를 돌려준다. */
+    fun deleteAll(files: Collection<File>): Int = files.count { delete(it) }
+
     fun sizeMb(file: File): Long = (file.length() / 1024.0 / 1024.0).toLong().coerceAtLeast(1)
+
+    fun totalBytes(): Long = all().sumOf { it.length() }
+
+    fun totalLabel(): String = VideoNaming.formatBytes(totalBytes())
+
+    /** 기기 여유 공간(바이트). 알 수 없으면 null. */
+    fun freeSpaceBytes(): Long? = runCatching { directory.usableSpace }.getOrNull()
 
     companion object {
         const val DIR_NAME = "custom_videos"

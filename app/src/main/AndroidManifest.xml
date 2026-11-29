@@ -8,6 +8,12 @@
         </intent>
     </queries>
 
+    <!-- 화면이 꺼져도 운동 타이머·음성 안내가 이어지도록 하는 포그라운드 서비스. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -27,6 +33,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 운동 타이머: 화면이 꺼지거나 다른 앱으로 가도 타이머·TTS가 멈추지 않게 한다. -->
+        <service
+            android:name=".timer.WorkoutTimerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="workout_timer" />
+        </service>
     </application>
 
 </manifest>

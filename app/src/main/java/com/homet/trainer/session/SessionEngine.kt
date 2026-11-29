@@ -179,6 +179,45 @@ class SessionEngine(val config: SessionConfig) {
         paused = !paused
     }
 
+    /** 이어하기용으로 지금 상태를 그대로 담는다. */
+    fun snapshot(): SessionSnapshot = SessionSnapshot(
+        phase = phase.name,
+        currentSet = currentSet,
+        repsInSet = repsInSet,
+        elapsedInSetMillis = elapsedInSetMillis,
+        completedSets = completedSets,
+        restElapsedMillis = restElapsedMillis
+    )
+
+    /**
+     * 저장해 둔 상태로 되돌린다.
+     * 값은 설정 범위로 다듬고, 사용자가 직접 시작할 수 있도록 일시정지 상태로 둔다.
+     */
+    fun restoreFrom(snapshot: SessionSnapshot) {
+        phase = runCatching { SessionPhase.valueOf(snapshot.phase) }.getOrDefault(SessionPhase.WORK)
+        currentSet = snapshot.currentSet.coerceIn(1, config.sets)
+        repsInSet = snapshot.repsInSet.coerceIn(0, config.reps)
+        completedSets = snapshot.completedSets.coerceIn(0, config.sets)
+        elapsedInSetMillis = snapshot.elapsedInSetMillis.coerceIn(0L, config.setDurationMillis)
+        restElapsedMillis = snapshot.restElapsedMillis.coerceIn(0L, config.restMillis)
+        if (phase == SessionPhase.FINISHED || phase == SessionPhase.REST && config.restSeconds <= 0) {
+            phase = if (completedSets >= config.sets) SessionPhase.FINISHED else SessionPhase.WORK
+        }
+        resetSetAnnouncements()
+        syncAnnouncements()
+        paused = true
+    }
+
+    /** 복원한 지점 이후에 다시 안내하지 않도록 이미 지난 안내 표시를 맞춘다. */
+    private fun syncAnnouncements() {
+        halfwayAnnounced = config.moveType == MoveType.REPS && repsInSet >= config.reps / 2
+        lastTwoAnnounced = config.moveType == MoveType.REPS && repsInSet >= config.reps - 2
+        if (config.moveType == MoveType.TIME) {
+            val remaining = remainingSecondsInSet
+            nextTimeMilestone = if (remaining <= 0) 0 else ((remaining - 1) / 10) * 10
+        }
+    }
+
     /**
      * 시간을 밀어 상태를 진행시킨다.
      * @return 이번 구간에서 일어난 사건들(횟수 카운트, 응원 시점, 세트 완료, 휴식 시작/종료, 종료)

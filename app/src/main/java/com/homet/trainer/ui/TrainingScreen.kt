@@ -1,7 +1,11 @@
 package com.homet.trainer.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.SystemClock
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -36,27 +41,37 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.homet.trainer.audio.Metronome
 import com.homet.trainer.audio.VoiceCoach
+import com.homet.trainer.audio.VoiceCues
 import com.homet.trainer.data.Exercise
 import com.homet.trainer.data.ExerciseVideoRegistry
 import com.homet.trainer.data.MoveType
 import com.homet.trainer.data.TrainerCharacter
 import com.homet.trainer.data.TrainingSettings
-import com.homet.trainer.data.VideoSource
+import com.homet.trainer.session.ResumeState
+import com.homet.trainer.session.ResumeStore
 import com.homet.trainer.session.SessionConfig
 import com.homet.trainer.session.SessionEngine
 import com.homet.trainer.session.SessionEvent
 import com.homet.trainer.session.SessionPhase
+import com.homet.trainer.session.SessionSnapshot
+import com.homet.trainer.timer.TimerPhase
+import com.homet.trainer.timer.WorkoutClock
+import com.homet.trainer.timer.WorkoutNotificationInfo
+import com.homet.trainer.timer.WorkoutTimerCommand
+import com.homet.trainer.timer.WorkoutTimerHub
+import com.homet.trainer.timer.WorkoutTimerService
 import com.homet.trainer.ui.theme.Mint
 import com.homet.trainer.ui.theme.Surface1
 import com.homet.trainer.ui.theme.Surface2
@@ -69,6 +84,9 @@ import kotlinx.coroutines.delay
  * 트레이닝 실행 화면.
  * 준비 카운트다운 → 영상(또는 모션 가이드) + 자동 카운트/타이머 + 음성 응원 + 메트로놈
  * + 화면 꺼짐 방지 + 자세·호흡 가이드.
+ *
+ * 타이머는 벽시계(`SystemClock.elapsedRealtime`) 기준으로 흐르고, 화면이 꺼지거나 다른 앱으로
+ * 가도 이어지도록 포그라운드 서비스([WorkoutTimerService])가 함께 뜬다(알림에서 일시정지·다음).
  */
 @Composable
 fun TrainingScreen(
@@ -77,43 +95,128 @@ fun TrainingScreen(
     config: SessionConfig,
     settings: TrainingSettings,
     refreshToken: Int = 0,
+    resumeSnapshot: SessionSnapshot? = null,
+    resumeElapsedMillis: Long = 0L,
+    resumeStore: ResumeStore? = null,
     onDone: (TrainingResult) -> Unit,
     onQuit: () -> Unit
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val view = LocalView.current
-    val engine = remember(exercise.id, config) { SessionEngine(config) }
+    val engine = remember(exercise.id, config) {
+        SessionEngine(config).also { engine -> resumeSnapshot?.let { engine.restoreFrom(it) } }
+    }
     val voice = remember { VoiceCoach(context) }
     val metronome = remember { Metronome() }
     val accent = accentColor(character.accent)
     val weightKg = settings.bodyWeightKg.toDouble()
+    val restored = resumeSnapshot != null
 
     val source = remember(character.id, exercise.id, refreshToken) {
         ExerciseVideoRegistry.resolveSource(context, character.id, exercise.id)
     }
 
-    val prepSeconds = remember { settings.prepCountdownSeconds }
+    val prepSeconds = remember { if (restored) 0 else settings.prepCountdownSeconds }
     var prepLeft by rememberSaveable { mutableIntStateOf(prepSeconds) }
     var muted by rememberSaveable { mutableStateOf(false) }
     var metronomeOn by rememberSaveable { mutableStateOf(settings.metronomeEnabled) }
     var frame by remember { mutableLongStateOf(0L) }
-    var elapsedTotal by remember { mutableLongStateOf(0L) }
+    var elapsedTotal by remember { mutableLongStateOf(resumeElapsedMillis) }
     var result by remember { mutableStateOf<TrainingResult?>(null) }
     var showQuitDialog by remember { mutableStateOf(false) }
 
-    // 트레이닝 화면이 떠 있는 동안 화면이 꺼지지 않게 한다.
+    // 손을 쓰지 않고도 이어서 할 수 있게 다음 세트 안내 문구를 미리 만들어 둔다.
+    val nextSetLabel = VoiceCues.moveLabel(exercise.name, config.moveType, config.reps, config.seconds)
+
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
+    fun notificationInfo(): WorkoutNotificationInfo {
+        val phase = when {
+            engine.phase == SessionPhase.FINISHED -> TimerPhase.FINISHED
+            engine.phase == SessionPhase.REST -> TimerPhase.REST
+            else -> TimerPhase.WORK
+        }
+        val repsDone = if (config.moveType == MoveType.REPS) engine.repsInSet else 0
+        val secondsLeft = if (phase == TimerPhase.REST) engine.remainingRestSeconds else engine.remainingSecondsInSet
+        return WorkoutNotificationInfo(
+            moveName = exercise.name,
+            setIndex = engine.currentSet,
+            totalSets = config.sets,
+            phase = phase,
+            reps = repsDone,
+            targetReps = if (config.moveType == MoveType.REPS) config.reps else 0,
+            secondsLeft = secondsLeft,
+            nextMoveLabel = nextSetLabel,
+            paused = engine.paused || prepLeft > 0,
+            progressPercent = (engine.totalProgress * 100).toInt()
+        )
+    }
+
+    fun speak(events: List<SessionEvent>) {
+        events.forEach { event ->
+            when (event) {
+                is SessionEvent.RepCounted -> {
+                    voice.speak(VoiceCoach.koreanCount(event.count), flush = true)
+                    if (metronomeOn) metronome.beep()
+                    val remaining = event.total - event.count
+                    VoiceCues.finalRepCue(remaining)?.let { voice.speak(it) }
+                }
+
+                is SessionEvent.TimeMilestone -> {
+                    voice.speak("${event.remainingSeconds}초 남았어요")
+                    if (metronomeOn) metronome.beep(emphasis = true)
+                }
+
+                SessionEvent.HalfwayPoint -> voice.speak(character.voice.pick(character.voice.halfway, engine.currentSet))
+                SessionEvent.LastTwo -> voice.speak(character.voice.pick(character.voice.lastTwo, engine.currentSet))
+                is SessionEvent.SetCompleted -> voice.speak(character.voice.pick(character.voice.setDone, event.set))
+                is SessionEvent.RestStarted -> voice.speak(
+                    VoiceCues.restStartAnnouncement(event.seconds, nextSetLabel)
+                )
+                is SessionEvent.RestEnded -> voice.speak(VoiceCues.restEndAnnouncement(nextSetLabel), flush = true)
+                is SessionEvent.SessionFinished -> Unit
+            }
+        }
+    }
+
+    // 트레이닝 화면이 떠 있는 동안 화면이 꺼지지 않게 하고, 타이머는 포그라운드 서비스로 살려 둔다.
     DisposableEffect(Unit) {
         voice.init()
         view.keepScreenOn = true
+        WorkoutTimerHub.publish(notificationInfo())
+        WorkoutTimerService.start(context)
         onDispose {
             view.keepScreenOn = false
+            WorkoutTimerService.stop(context)
             voice.release()
             metronome.release()
         }
     }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     LaunchedEffect(muted) { voice.muted = muted }
 
-    // 시작 전 준비 카운트다운(끄기 가능).
+    // 알림의 [일시정지/계속]·[다음] 버튼이 엔진을 조작한다.
+    LaunchedEffect(engine) {
+        WorkoutTimerHub.commands.collect { command ->
+            when (command) {
+                WorkoutTimerCommand.TOGGLE_PAUSE -> engine.togglePause()
+                WorkoutTimerCommand.SKIP -> if (prepLeft <= 0) speak(engine.skipToNextSet())
+            }
+        }
+    }
+
+    // 시작 전 준비 카운트다운(끄기 가능). 이어하기는 바로 이어 간다.
     LaunchedEffect(prepSeconds) {
         if (prepSeconds <= 0) {
             prepLeft = 0
@@ -127,83 +230,83 @@ fun TrainingScreen(
             delay(1000)
         }
         prepLeft = 0
-        voice.speak("시작!", flush = true)
+        voice.speak(VoiceCues.restEndAnnouncement(nextSetLabel), flush = true)
     }
 
-    fun speak(events: List<SessionEvent>) {
-        events.forEach { event ->
-            when (event) {
-                is SessionEvent.RepCounted -> {
-                    voice.speak(VoiceCoach.koreanCount(event.count), flush = true)
-                    if (metronomeOn) metronome.beep()
+    // 벽시계 기준 타이머 — 화면이 꺼져도 포그라운드 서비스가 프로세스를 살려 두어 계속 흐른다.
+    LaunchedEffect(engine) {
+        val clock = WorkoutClock()
+        clock.mark(SystemClock.elapsedRealtime())
+        var lastRestCue = -1
+        var lastNotifySecond = -1L
+        while (true) {
+            delay(100L)
+            val now = SystemClock.elapsedRealtime()
+            val running = prepLeft <= 0 && !engine.paused && engine.phase != SessionPhase.FINISHED
+            val tick = clock.tick(now, running)
+            if (running && tick.deltaMillis > 0L) {
+                elapsedTotal += tick.deltaMillis
+                val events = engine.advance(tick.deltaMillis)
+                if (events.isNotEmpty()) speak(events)
+                if (engine.phase == SessionPhase.REST) {
+                    val restLeft = engine.remainingRestSeconds
+                    val cue = VoiceCues.restCountdownCue(restLeft)
+                    if (cue != null && lastRestCue != restLeft) {
+                        lastRestCue = restLeft
+                        voice.speak(cue, flush = true)
+                    }
+                } else if (engine.phase == SessionPhase.WORK) {
+                    lastRestCue = -1
+                    // 시간형은 1초마다 메트로놈 박자를 준다.
+                    if (metronomeOn && config.moveType == MoveType.TIME &&
+                        (elapsedTotal / 1000) != ((elapsedTotal - tick.deltaMillis) / 1000)
+                    ) {
+                        metronome.beep(emphasis = engine.remainingSecondsInSet % 10 == 0)
+                    }
                 }
-
-                is SessionEvent.TimeMilestone -> {
-                    voice.speak("${event.remainingSeconds}초 남았어요")
-                    if (metronomeOn) metronome.beep(emphasis = true)
+                events.filterIsInstance<SessionEvent.SessionFinished>().lastOrNull()?.let { fin ->
+                    result = TrainingResult(
+                        exercise = exercise,
+                        character = character,
+                        config = config,
+                        completedSets = fin.completedSets,
+                        elapsedMillis = elapsedTotal,
+                        isComplete = true
+                    )
                 }
-
-                SessionEvent.HalfwayPoint -> voice.speak(character.voice.pick(character.voice.halfway, engine.currentSet))
-                SessionEvent.LastTwo -> voice.speak(character.voice.pick(character.voice.lastTwo, engine.currentSet))
-                is SessionEvent.SetCompleted -> voice.speak(character.voice.pick(character.voice.setDone, event.set))
-                is SessionEvent.RestStarted -> voice.speak("${event.seconds}초 쉬어요. " + character.voice.pick(character.voice.restStart, event.seconds))
-                is SessionEvent.RestEnded -> voice.speak(character.voice.pick(character.voice.restEnd, event.nextSet))
-                is SessionEvent.SessionFinished -> Unit
+            }
+            frame = now
+            val second = now / 1000
+            if (second != lastNotifySecond) {
+                lastNotifySecond = second
+                WorkoutTimerHub.publish(notificationInfo())
             }
         }
     }
 
+    // 운동 중 상태를 3초마다 저장한다(앱이 꺼져도 '이어하기'로 살아난다).
     LaunchedEffect(engine) {
-        var lastNanos = 0L
-        var lastUiNanos = 0L
-        var lastRestCue = -1
+        val store = resumeStore ?: return@LaunchedEffect
         while (true) {
-            withFrameNanos { now ->
-                if (lastNanos != 0L) {
-                    val delta = ((now - lastNanos) / 1_000_000L).coerceIn(0L, 100L)
-                    if (prepLeft <= 0 && !engine.paused && engine.phase != SessionPhase.FINISHED) {
-                        elapsedTotal += delta
-                        val events = engine.advance(delta)
-                        if (events.isNotEmpty()) speak(events)
-                        if (engine.phase == SessionPhase.REST) {
-                            val restLeft = engine.remainingRestSeconds
-                            if (restLeft == 10 && lastRestCue != 10) {
-                                lastRestCue = 10
-                                voice.speak("10초 남았어요")
-                            } else if (restLeft == 3 && lastRestCue != 3) {
-                                lastRestCue = 3
-                                voice.speak("곧 시작해요")
-                            }
-                        } else if (engine.phase == SessionPhase.WORK) {
-                            lastRestCue = -1
-                            // 시간형은 1초마다 메트로놈 박자를 준다.
-                            if (metronomeOn && config.moveType == MoveType.TIME && (elapsedTotal / 1000) != ((elapsedTotal - delta) / 1000)) {
-                                metronome.beep(emphasis = engine.remainingSecondsInSet % 10 == 0)
-                            }
-                        }
-                        events.filterIsInstance<SessionEvent.SessionFinished>().lastOrNull()?.let { fin ->
-                            result = TrainingResult(
-                                exercise = exercise,
-                                character = character,
-                                config = config,
-                                completedSets = fin.completedSets,
-                                elapsedMillis = elapsedTotal,
-                                isComplete = true
-                            )
-                        }
-                    }
-                }
-                lastNanos = now
-                if (now - lastUiNanos > 33_000_000L) {
-                    frame = now
-                    lastUiNanos = now
-                }
-            }
+            delay(3000L)
+            if (prepLeft > 0 || engine.phase == SessionPhase.FINISHED || result != null) continue
+            store.save(
+                ResumeState(
+                    kind = ResumeState.KIND_WORKOUT,
+                    characterId = character.id,
+                    exerciseId = exercise.id,
+                    config = config,
+                    session = engine.snapshot(),
+                    elapsedMillis = elapsedTotal,
+                    savedAtMillis = System.currentTimeMillis()
+                )
+            )
         }
     }
 
     LaunchedEffect(result) {
         val finished = result ?: return@LaunchedEffect
+        resumeStore?.clear()
         voice.speak(character.voice.pick(character.voice.finish, finished.completedSets))
         delay(1500)
         onDone(finished)
@@ -230,74 +333,86 @@ fun TrainingScreen(
                 onClose = { showQuitDialog = true }
             )
 
+            if (restored && engine.paused && prepLeft <= 0) {
+                Surface(color = Surface2, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "🍵 이어하기 · ${engine.currentSet}세트 ${engine.repsInSet}회 지점에서 멈춰 있어요. 아래 '계속하기'를 누르면 이어집니다.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Mint,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
             // 내용이 길어도 하단 조작 버튼은 항상 보이도록 가운데 영역만 스크롤한다.
             Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(8.dp))
 
-            Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
-                ExerciseStage(
-                    exercise = exercise,
-                    character = character,
-                    accent = accent,
-                    source = source,
-                    speed = config.speed,
-                    playing = prepLeft <= 0 && !engine.paused && engine.phase != SessionPhase.FINISHED,
-                    cycleFraction = engine.cycleFraction,
-                    paused = engine.paused && prepLeft <= 0,
-                    modifier = Modifier.fillMaxSize()
-                )
-                if (prepLeft > 0) {
-                    CountdownOverlay(number = prepLeft, label = "곧 시작합니다", accent = accent)
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "${engine.currentSet} / ${config.sets} 세트",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = SessionConfig.speedLabel(config.speed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
-                )
-            }
-
-            Spacer(Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { engine.totalProgress },
-                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                color = accent,
-                trackColor = Surface2
-            )
-
-            Spacer(Modifier.height(20.dp))
-
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                if (engine.phase == SessionPhase.REST) {
-                    RestPanel(
-                        remainingSeconds = engine.remainingRestSeconds,
-                        nextSet = (engine.currentSet + 1).coerceAtMost(config.sets),
-                        totalSets = config.sets,
-                        accent = accent,
-                        onSkip = { speak(engine.skipRest()) }
-                    )
-                } else {
-                    WorkCounter(
+                Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+                    ExerciseStage(
                         exercise = exercise,
-                        targetReps = config.reps,
-                        reps = engine.repsInSet,
-                        remainingSeconds = engine.remainingSecondsInSet,
-                        accent = accent
+                        character = character,
+                        accent = accent,
+                        source = source,
+                        speed = config.speed,
+                        playing = prepLeft <= 0 && !engine.paused && engine.phase != SessionPhase.FINISHED,
+                        cycleFraction = engine.cycleFraction,
+                        paused = engine.paused && prepLeft <= 0,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    if (prepLeft > 0) {
+                        CountdownOverlay(number = prepLeft, label = "곧 시작합니다", accent = accent)
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${engine.currentSet} / ${config.sets} 세트",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = SessionConfig.speedLabel(config.speed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted
                     )
                 }
-            }
 
-            Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { engine.totalProgress },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                    color = accent,
+                    trackColor = Surface2
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    if (engine.phase == SessionPhase.REST) {
+                        RestPanel(
+                            remainingSeconds = engine.remainingRestSeconds,
+                            nextSet = (engine.currentSet + 1).coerceAtMost(config.sets),
+                            totalSets = config.sets,
+                            accent = accent,
+                            onSkip = { speak(engine.skipRest()) }
+                        )
+                    } else {
+                        WorkCounter(
+                            exercise = exercise,
+                            targetReps = config.reps,
+                            reps = engine.repsInSet,
+                            remainingSeconds = engine.remainingSecondsInSet,
+                            accent = accent
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
             }
 
             TipCard(exercise = exercise)
@@ -331,6 +446,7 @@ fun TrainingScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showQuitDialog = false
+                    resumeStore?.clear()
                     val done = engine.completedSets
                     if (done > 0) {
                         result = TrainingResult(

@@ -192,6 +192,65 @@ class CourseEngine(val routine: Routine) {
 
     fun togglePause() { paused = !paused }
 
+    /** 이어하기용으로 지금 상태를 그대로 담는다. */
+    fun snapshot(): CourseSnapshot = CourseSnapshot(
+        phase = phase.name,
+        itemIndex = itemIndex,
+        setIndex = setIndex,
+        elapsedInSetMillis = elapsedInSetMillis,
+        repsInSet = repsInSet,
+        completedSetsByItem = completed.toList(),
+        restElapsedMillis = restElapsedMillis,
+        totalElapsedMillis = totalElapsedMillis,
+        nextItemIndex = nextItemIndex,
+        nextSet = nextSet
+    )
+
+    /**
+     * 저장해 둔 상태로 되돌린다.
+     * 값은 항목·세트 범위로 다듬고, 사용자가 직접 시작할 수 있도록 일시정지 상태로 둔다.
+     */
+    fun restoreFrom(snapshot: CourseSnapshot) {
+        if (entries.isEmpty()) {
+            phase = CoursePhase.FINISHED
+            return
+        }
+        var restoredPhase = runCatching { CoursePhase.valueOf(snapshot.phase) }.getOrDefault(CoursePhase.WORK)
+        itemIndex = snapshot.itemIndex.coerceIn(0, entries.size - 1)
+        val config = currentConfig ?: entries[itemIndex].config
+        setIndex = snapshot.setIndex.coerceIn(1, config.sets)
+        repsInSet = snapshot.repsInSet.coerceIn(0, config.reps)
+        elapsedInSetMillis = snapshot.elapsedInSetMillis.coerceIn(0L, config.setDurationMillis)
+        restElapsedMillis = snapshot.restElapsedMillis.coerceAtLeast(0L)
+        totalElapsedMillis = snapshot.totalElapsedMillis.coerceAtLeast(0L)
+        snapshot.completedSetsByItem.forEachIndexed { index, value ->
+            if (index < completed.size) completed[index] = value.coerceIn(0, entries[index].config.sets)
+        }
+        nextItemIndex = snapshot.nextItemIndex.coerceIn(0, entries.size - 1)
+        nextSet = snapshot.nextSet.coerceIn(1, entries[nextItemIndex].config.sets)
+        if (restoredPhase == CoursePhase.REST && config.restSeconds <= 0 && nextItemIndex == itemIndex) {
+            restoredPhase = CoursePhase.WORK
+        }
+        if (restoredPhase == CoursePhase.FINISHED && completed.sum() < totalSets) {
+            restoredPhase = CoursePhase.WORK
+        }
+        phase = restoredPhase
+        resetSetAnnouncements()
+        syncAnnouncements()
+        paused = true
+    }
+
+    /** 복원한 지점 이후에 다시 안내하지 않도록 이미 지난 안내 표시를 맞춘다. */
+    private fun syncAnnouncements() {
+        val config = currentConfig
+        halfwayAnnounced = config?.moveType == MoveType.REPS && repsInSet >= (config?.reps ?: 0) / 2
+        lastTwoAnnounced = config?.moveType == MoveType.REPS && repsInSet >= (config?.reps ?: 0) - 2
+        if (config?.moveType == MoveType.TIME) {
+            val remaining = remainingSecondsInSet
+            nextTimeMilestone = if (remaining <= 0) 0 else ((remaining - 1) / 10) * 10
+        }
+    }
+
     fun advance(deltaMillis: Long): List<CourseEvent> {
         if (paused || phase == CoursePhase.FINISHED || deltaMillis <= 0L) return emptyList()
         val events = mutableListOf<CourseEvent>()

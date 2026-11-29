@@ -21,6 +21,9 @@ import java.io.File
  * 영상을 SurfaceView 에 반복 재생한다.
  * 속도(0.75x / 1.0x / 1.25x)를 PlaybackParams 로 그대로 반영하므로 화면 속도와 카운트가 함께 움직인다.
  *
+ * 준비는 `prepareAsync()` 로 하고, 준비가 끝난 뒤에만 재생을 시작한다.
+ * (예전처럼 `prepare()` 로 UI 스레드를 붙잡지 않으므로 운동이 바뀔 때 화면이 멈추지 않는다.)
+ *
  * - [rawResId] : 앱에 들어 있는 res/raw 영상
  * - [file] : 폰에서 가져온 사용자 영상(filesDir/custom_videos)
  */
@@ -70,9 +73,11 @@ private fun VideoSurface(
 ) {
     key(sourceKey) {
         var player by remember(sourceKey) { mutableStateOf<MediaPlayer?>(null) }
+        var prepared by remember(sourceKey) { mutableStateOf(false) }
 
         DisposableEffect(sourceKey) {
             onDispose {
+                prepared = false
                 player?.let { mp ->
                     runCatching { mp.stop() }
                     runCatching { mp.release() }
@@ -94,11 +99,15 @@ private fun VideoSurface(
                                 mp.setVolume(0f, 0f)
                                 mp.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT)
                                 mp.setDisplay(holder)
-                                mp.prepare()
-                                runCatching {
-                                    mp.playbackParams = mp.playbackParams.setSpeed(speed)
+                                // 동기 prepare() 대신 비동기 준비 — UI 스레드가 멈추지 않는다.
+                                mp.setOnPreparedListener { ready ->
+                                    runCatching {
+                                        ready.playbackParams = ready.playbackParams.setSpeed(speed)
+                                    }
+                                    prepared = true
+                                    if (playing) runCatching { ready.start() }
                                 }
-                                if (playing) mp.start()
+                                mp.prepareAsync()
                                 player = mp
                             }
                         }
@@ -106,6 +115,7 @@ private fun VideoSurface(
                         override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
 
                         override fun surfaceDestroyed(holder: SurfaceHolder) {
+                            prepared = false
                             player?.let { mp ->
                                 runCatching { mp.stop() }
                                 runCatching { mp.release() }
@@ -117,13 +127,17 @@ private fun VideoSurface(
             }
         )
 
-        LaunchedEffect(speed, playing, player) {
+        // 준비 전에는 조작하지 않고, 준비가 끝난 뒤 속도·재생 상태를 반영한다.
+        LaunchedEffect(speed, playing, player, prepared) {
             val mp = player ?: return@LaunchedEffect
+            if (!prepared) return@LaunchedEffect
             runCatching { mp.playbackParams = mp.playbackParams.setSpeed(speed) }
-            if (playing) {
-                runCatching { if (!mp.isPlaying) mp.start() }
-            } else {
-                runCatching { if (mp.isPlaying) mp.pause() }
+            runCatching {
+                if (playing) {
+                    if (!mp.isPlaying) mp.start()
+                } else {
+                    if (mp.isPlaying) mp.pause()
+                }
             }
         }
     }

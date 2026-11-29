@@ -1,11 +1,12 @@
 package com.homet.trainer.ui
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -30,11 +32,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +51,7 @@ import com.homet.trainer.data.ExerciseCatalog
 import com.homet.trainer.data.ExerciseVideoRegistry
 import com.homet.trainer.data.TrainerCharacter
 import com.homet.trainer.data.TrainerCharacters
+import com.homet.trainer.data.VideoImportGuard
 import com.homet.trainer.data.VideoNaming
 import com.homet.trainer.data.VideoSource
 import com.homet.trainer.ui.theme.Mint
@@ -55,10 +61,16 @@ import com.homet.trainer.ui.theme.TextMuted
 import com.homet.trainer.ui.theme.WarnAmber
 import com.homet.trainer.ui.theme.accentColor
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 영상 관리: 폰의 .mp4 를 골라 `{캐릭터}_{운동}.mp4` 로 복사하거나,
  * 이미 규칙에 맞는 파일은 이름만 보고 자동 매칭한다.
+ *
+ * 복사(최대 400MB)는 `Dispatchers.IO` 에서 돌려 화면이 얼지 않게 하고, 진행률을 보여 준다.
+ * 선택한 파일의 용량은 복사 전에 먼저 확인해 400MB를 넘으면 안내하고 가져오지 않는다.
  */
 @Composable
 fun VideoManagerScreen(
@@ -68,6 +80,7 @@ fun VideoManagerScreen(
 ) {
     val context = LocalContext.current
     val store = remember { CustomVideoStore(context) }
+    val scope = rememberCoroutineScope()
     var localToken by remember { mutableIntStateOf(0) }
     var characterId by remember { mutableStateOf(TrainerCharacters.mint.id) }
     val character: TrainerCharacter = TrainerCharacters.byId(characterId)
@@ -76,11 +89,56 @@ fun VideoManagerScreen(
     var pendingExercise by remember { mutableStateOf<Exercise?>(null) }
     var pendingAssignFile by remember { mutableStateOf<File?>(null) }
     var pendingDelete by remember { mutableStateOf<File?>(null) }
+    var pendingBulk by remember { mutableStateOf<BulkCleanup?>(null) }
+
+    // 복사 진행 상태(백그라운드 스레드가 갱신해도 Compose 상태라 안전하다).
+    var importingName by remember { mutableStateOf<String?>(null) }
+    var importBytes by remember { mutableLongStateOf(0L) }
+    var importTotalBytes by remember { mutableLongStateOf(0L) }
+    var importedCount by remember { mutableIntStateOf(0) }
+    var importTotalCount by remember { mutableIntStateOf(0) }
+    val importing = importingName != null
 
     val characters = remember { TrainerCharacters.all }
     val exercises = remember { ExerciseCatalog.all }
     val exerciseIds = remember { exercises.map { it.id }.toSet() }
     val characterIds = remember { characters.map { it.id }.toSet() }
+
+    /** 용량 확인 → IO 복사 → 결과 문구. */
+    fun importOne(uri: Uri, target: File, label: String, onDone: (Boolean) -> Unit) {
+        val size = VideoNaming.sizeOf(context, uri)
+        val check = VideoImportGuard.check(size)
+        if (!check.allowed) {
+            message = "⚠️ ${check.message}"
+            onDone(false)
+            return
+        }
+        VideoImportGuard.slowHint(size)?.let { message = "⏳ $it" }
+        importingName = label
+        importBytes = 0L
+        importTotalBytes = size ?: -1L
+        var lastUpdate = 0L
+        scope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    store.importFromUri(uri, target) { copied ->
+                        // 0.1초에 한 번만 화면 상태를 갱신한다.
+                        val now = System.currentTimeMillis()
+                        if (now - lastUpdate > 100L) {
+                            lastUpdate = now
+                            importBytes = copied
+                        }
+                    }
+                }
+            }
+            importingName = null
+            if (result.isFailure) {
+                message = "⚠️ $label 을(를) 가져오지 못했어요: " +
+                    (result.exceptionOrNull()?.message ?: "알 수 없는 오류")
+            }
+            onDone(result.isSuccess)
+        }
+    }
 
     // 운동별 영상 1개 고르기.
     val pickSingle = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -88,13 +146,11 @@ fun VideoManagerScreen(
         pendingExercise = null
         if (uri == null || exercise == null) return@rememberLauncherForActivityResult
         val target = store.fileFor(character.id, exercise.id)
-        val result = runCatching { store.importFromUri(uri, target) }
-        message = result.fold(
-            onSuccess = { "✅ ${exercise.name} 영상 연결 완료 (${target.name})" },
-            onFailure = { "⚠️ 가져오지 못했어요: ${it.message}" }
-        )
-        localToken++
-        onChanged()
+        importOne(uri, target, exercise.name) { ok ->
+            if (ok) message = "✅ ${exercise.name} 영상 연결 완료 (${target.name})"
+            localToken++
+            onChanged()
+        }
     }
 
     // 여러 개 한 번에 가져오기(파일 이름 규칙으로 자동 매칭).
@@ -103,7 +159,20 @@ fun VideoManagerScreen(
         var matched = 0
         var unmatched = 0
         var failed = 0
-        uris.forEach { uri ->
+        importedCount = 0
+        importTotalCount = uris.size
+        fun next(index: Int) {
+            if (index >= uris.size) {
+                message = buildString {
+                    append("가져오기: 자동 매칭 ${matched}개")
+                    if (unmatched > 0) append(" · 이름 확인 필요 ${unmatched}개")
+                    if (failed > 0) append(" · 실패 ${failed}개")
+                }
+                localToken++
+                onChanged()
+                return
+            }
+            val uri = uris[index]
             val display = VideoNaming.displayName(context, uri) ?: "video.mp4"
             val parsed = VideoNaming.parse(display, characterIds, exerciseIds)
             val target = if (parsed != null) {
@@ -111,20 +180,17 @@ fun VideoManagerScreen(
             } else {
                 File(store.directory, VideoNaming.sanitizeForTarget(display) + VideoNaming.EXTENSION)
             }
-            val ok = runCatching { store.importFromUri(uri, target) }.isSuccess
-            when {
-                !ok -> failed++
-                parsed != null -> matched++
-                else -> unmatched++
+            importOne(uri, target, display) { ok ->
+                when {
+                    !ok -> failed++
+                    parsed != null -> matched++
+                    else -> unmatched++
+                }
+                importedCount = index + 1
+                next(index + 1)
             }
         }
-        message = buildString {
-            append("가져오기: 자동 매칭 ${matched}개")
-            if (unmatched > 0) append(" · 이름 확인 필요 ${unmatched}개")
-            if (failed > 0) append(" · 실패 ${failed}개")
-        }
-        localToken++
-        onChanged()
+        next(0)
     }
 
     val files = remember(localToken, refreshToken) { store.all() }
@@ -132,11 +198,13 @@ fun VideoManagerScreen(
     val unmatchedFiles = files.filter { file ->
         VideoNaming.parse(file.name, characterIds, exerciseIds) == null
     }
+    val totalBytes = remember(localToken, refreshToken) { files.sumOf { it.length() } }
+    val freeBytes = remember(localToken) { store.freeSpaceBytes() }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            contentPadding = PaddingValues(
                 start = 20.dp,
                 end = 20.dp,
                 top = padding.calculateTopPadding() + 10.dp,
@@ -158,10 +226,71 @@ fun VideoManagerScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("영상 관리", style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            text = "보관함 ${files.size}개 · filesDir/custom_videos",
+                            text = "보관함 ${files.size}개 · ${VideoNaming.formatBytes(totalBytes)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextMuted
                         )
+                    }
+                }
+            }
+
+            // ── 보관함 용량·일괄 정리 ─────────────────────────────
+            item {
+                Surface(color = Surface1, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("보관함 용량", style = MaterialTheme.typography.titleSmall, color = Mint)
+                        Spacer(Modifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = VideoNaming.formatBytes(totalBytes),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "· 영상 ${files.size}개 · 한 편당 최대 ${VideoNaming.formatBytes(VideoImportGuard.MAX_BYTES)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextMuted
+                            )
+                        }
+                        if (freeBytes != null) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = "기기 여유 공간 ${VideoNaming.formatBytes(freeBytes)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (freeBytes < totalBytes / 2) WarnAmber else TextMuted
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { pendingBulk = BulkCleanup.UNMATCHED },
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                enabled = unmatchedFiles.isNotEmpty() && !importing,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Surface2,
+                                    contentColor = if (unmatchedFiles.isEmpty()) TextMuted else Mint
+                                )
+                            ) {
+                                Text(
+                                    "이름 미확인 ${unmatchedFiles.size}개 정리",
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                            Button(
+                                onClick = { pendingBulk = BulkCleanup.ALL },
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                enabled = files.isNotEmpty() && !importing,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Surface2,
+                                    contentColor = if (files.isEmpty()) TextMuted else WarnAmber
+                                )
+                            ) {
+                                Text("전체 삭제", style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
                     }
                 }
             }
@@ -192,9 +321,70 @@ fun VideoManagerScreen(
                     onClick = { pickMany.launch(arrayOf("video/mp4", "video/*")) },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(18.dp),
+                    enabled = !importing,
                     colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Color(0xFF06231C))
                 ) {
-                    Text("📥 폰에서 영상 여러 개 가져오기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (importing) "가져오는 중…" else "📥 폰에서 영상 여러 개 가져오기",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            // ── 복사 진행률 ───────────────────────────────────────
+            if (importing) {
+                item {
+                    val label = importingName ?: ""
+                    val total = importTotalBytes
+                    val fraction = if (total > 0L) (importBytes.toFloat() / total).coerceIn(0f, 1f) else -1f
+                    Surface(color = Surface1, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "⏳ $label 복사 중",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (importTotalCount > 1) {
+                                    Text(
+                                        text = "${importedCount + 1} / $importTotalCount",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextMuted
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            if (fraction >= 0f) {
+                                LinearProgressIndicator(
+                                    progress = { fraction },
+                                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                                    color = Mint,
+                                    trackColor = Surface2
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = "${VideoNaming.formatBytes(importBytes)} / ${VideoNaming.formatBytes(total)} " +
+                                        "(${(fraction * 100).toInt()}%)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextMuted
+                                )
+                            } else {
+                                LinearProgressIndicator(
+                                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                                    color = Mint,
+                                    trackColor = Surface2
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = "복사한 용량 ${VideoNaming.formatBytes(importBytes)} · 화면은 그대로 쓸 수 있어요",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextMuted
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -303,10 +493,13 @@ fun VideoManagerScreen(
                                 pendingDelete = store.fileFor(character.id, exercise.id)
                             }) { Text("삭제", color = WarnAmber) }
                         } else {
-                            TextButton(onClick = {
-                                pendingExercise = exercise
-                                pickSingle.launch(arrayOf("video/mp4", "video/*"))
-                            }) { Text("선택", color = Mint) }
+                            TextButton(
+                                onClick = {
+                                    pendingExercise = exercise
+                                    pickSingle.launch(arrayOf("video/mp4", "video/*"))
+                                },
+                                enabled = !importing
+                            ) { Text("선택", color = if (importing) TextMuted else Mint) }
                         }
                     }
                 }
@@ -362,7 +555,44 @@ fun VideoManagerScreen(
             }
         )
     }
+
+    pendingBulk?.let { action ->
+        val targets = if (action == BulkCleanup.ALL) files else unmatchedFiles
+        AlertDialog(
+            onDismissRequest = { pendingBulk = null },
+            containerColor = Surface1,
+            title = {
+                Text(
+                    text = if (action == BulkCleanup.ALL) "보관함을 모두 비울까요?" else "이름 미확인 영상을 정리할까요?",
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            },
+            text = {
+                Text(
+                    text = "${targets.size}개 · ${VideoNaming.formatBytes(targets.sumOf { it.length() })} 를 지워요. " +
+                        "지운 영상은 모션 가이드로 대체되고, 다시 가져오면 됩니다.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextMuted
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val removed = store.deleteAll(targets)
+                    message = "🧹 ${removed}개 영상을 지웠어요"
+                    pendingBulk = null
+                    localToken++
+                    onChanged()
+                }) { Text("정리", color = WarnAmber) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingBulk = null }) { Text("취소", color = Mint) }
+            }
+        )
+    }
 }
+
+/** 일괄 정리 종류. */
+private enum class BulkCleanup { UNMATCHED, ALL }
 
 @Composable
 private fun AssignExerciseDialog(

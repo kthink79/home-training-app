@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -27,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.homet.trainer.data.Equipment
@@ -45,6 +49,7 @@ import com.homet.trainer.data.ExerciseCatalog
 import com.homet.trainer.data.MuscleGroup
 import com.homet.trainer.data.WorkoutRecords
 import com.homet.trainer.data.WorkoutStats
+import com.homet.trainer.session.ResumeState
 import com.homet.trainer.ui.theme.Mint
 import com.homet.trainer.ui.theme.MintDark
 import com.homet.trainer.ui.theme.OutlineSoft
@@ -63,6 +68,10 @@ fun HomeScreen(
     onQuietModeChange: (Boolean) -> Unit,
     refreshKey: Int,
     contentPadding: PaddingValues,
+    resume: ResumeState? = null,
+    onResume: () -> Unit = {},
+    onDiscardResume: () -> Unit = {},
+    onOpenChallenges: () -> Unit = {},
     onPickExercise: (Exercise) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenVideoManager: () -> Unit
@@ -99,6 +108,38 @@ fun HomeScreen(
                 kcal = summary.kcal,
                 streak = streak
             )
+        }
+
+        if (resume != null) {
+            item {
+                ResumeCard(resume = resume, onResume = onResume, onDiscard = onDiscardResume)
+            }
+        }
+
+        item {
+            Surface(
+                onClick = onOpenChallenges,
+                shape = RoundedCornerShape(22.dp),
+                color = Surface1,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("🏅", fontSize = 24.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("30일 챌린지", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = "허리·코어 10분 · 직장인 어깨·목 풀기 · 전신 근력 30일",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextMuted
+                        )
+                    }
+                    Text("›", style = MaterialTheme.typography.headlineSmall, color = TextMuted)
+                }
+            }
         }
 
         item {
@@ -226,6 +267,53 @@ fun HomeScreen(
                 color = TextMuted,
                 modifier = Modifier.padding(top = 4.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun ResumeCard(resume: ResumeState, onResume: () -> Unit, onDiscard: () -> Unit) {
+    val title = if (resume.isCourse) "코스 이어하기" else "운동 이어하기"
+    val detail = if (resume.isCourse) {
+        val snapshot = resume.course
+        "${snapshot?.itemIndex?.plus(1) ?: 1}번째 운동 ${snapshot?.setIndex ?: 1}세트 지점에서 멈췄어요"
+    } else {
+        val snapshot = resume.session
+        "${snapshot?.currentSet ?: 1}세트 ${snapshot?.repsInSet ?: 0}회 지점에서 멈췄어요"
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                brush = Brush.linearGradient(listOf(Mint.copy(alpha = 0.22f), Surface1)),
+                shape = RoundedCornerShape(24.dp)
+            )
+            .padding(18.dp)
+    ) {
+        Column {
+            Text("⏱ $title", style = MaterialTheme.typography.titleMedium, color = Mint)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Button(
+                    onClick = onResume,
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Mint,
+                        contentColor = Color(0xFF06231C)
+                    )
+                ) {
+                    Text("이어서 하기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(8.dp))
+                TextButton(onClick = onDiscard) { Text("지우기", color = TextMuted) }
+            }
         }
     }
 }
