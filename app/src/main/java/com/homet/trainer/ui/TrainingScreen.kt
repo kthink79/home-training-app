@@ -59,6 +59,7 @@ import com.homet.trainer.data.ExerciseVideoRegistry
 import com.homet.trainer.data.MoveType
 import com.homet.trainer.data.TrainerCharacter
 import com.homet.trainer.data.TrainingSettings
+import com.homet.trainer.data.VideoSource
 import com.homet.trainer.session.ResumeState
 import com.homet.trainer.session.ResumeStore
 import com.homet.trainer.session.SessionConfig
@@ -115,6 +116,9 @@ fun TrainingScreen(
     val source = remember(character.id, exercise.id, refreshToken) {
         ExerciseVideoRegistry.resolveSource(context, character.id, exercise.id)
     }
+    // 9:16 세로 영상이면 세로 카드로 크게 보여 준다.
+    val portraitVideo = (source as? VideoSource.Raw)
+        ?.let { ExerciseVideoRegistry.isPortraitResource(context, it.resId) } == true
 
     val prepSeconds = remember { if (restored) 0 else settings.prepCountdownSeconds }
     var prepLeft by rememberSaveable { mutableIntStateOf(prepSeconds) }
@@ -349,7 +353,7 @@ fun TrainingScreen(
             Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Spacer(Modifier.height(8.dp))
 
-                Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+                Box(modifier = Modifier.fillMaxWidth()) {
                     ExerciseStage(
                         exercise = exercise,
                         character = character,
@@ -359,7 +363,8 @@ fun TrainingScreen(
                         playing = prepLeft <= 0 && !engine.paused && engine.phase != SessionPhase.FINISHED,
                         cycleFraction = engine.cycleFraction,
                         paused = engine.paused && prepLeft <= 0,
-                        modifier = Modifier.fillMaxSize()
+                        portraitVideo = portraitVideo,
+                        modifier = Modifier.fillMaxWidth()
                     )
                     if (prepLeft > 0) {
                         CountdownOverlay(number = prepLeft, label = "곧 시작합니다", accent = accent)

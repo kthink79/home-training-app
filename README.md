@@ -3,7 +3,7 @@
 집에서 맨몸·아령으로 하는 홈트레이닝을 도와주는 안드로이드 앱입니다.
 운동 영상(또는 모션 가이드)을 보며 세트·횟수를 자동으로 세고, 캐릭터 코치가 한국어 음성으로 응원합니다.
 
-- 버전: **v0.3.0** (versionCode 3) — 백그라운드 타이머·30일 챌린지·이어하기
+- 버전: **v0.4.0** (versionCode 4) — 루미나 코치 추가·캐릭터 영상 10종·Veo 워터마크 제거
 - 기술: Kotlin + Jetpack Compose + Material 3, minSdk 26 / targetSdk 35
 - 패키지: `com.homet.trainer`
 
@@ -15,6 +15,28 @@
 | 📋 루틴 | **추천 프리셋 코스 4종**(하체 집중 / 상체·아령 / 전신 유산소 / 허리 부담 적은 코어·스트레칭), **나만의 루틴** 만들기·수정·삭제·시작 |
 | 🏅 챌린지 | **목적별 30일 챌린지 4종**과 출석 도장(30칸)·진행률·연속 출석 |
 | 📅 기록 | **월간 출석 캘린더**, 이번 주 출석, **연속 운동 일수(스트릭)**, **부위별 밸런스(최근 30일)**, 오늘·이번 달·누적 예상 kcal |
+
+## v0.4.0 신규 기능
+
+### 1. 네 번째 코치 '루미나'(✨) 추가
+- `TrainerCharacter.kt` 에 `id = "lumina"` 를 추가했다 — 역할 **밸런스·하체 특화**, 전문분야 **하체·밸런스 루틴**, accent `0xFFB79CFF`, 전용 응원 멘트(인사·중반·마지막 두 개·세트 완료·휴식·마무리).
+- 이제 네 캐릭터(민트·루나·테오·루미나) 모두 `hasVideo = true` 이고 캐릭터 선택 목록·루틴·영상 관리 화면에 그대로 나타난다.
+
+### 2. 캐릭터 운동 영상 10종 탑재 (`res/raw`)
+| 캐릭터 | 스쿼트 | 런지 | 글루트 브릿지 | 카프 레이즈 |
+| --- | --- | --- | --- | --- |
+| 민트 🌿 | `mint_squat` | `mint_lunge` | `mint_glute_bridge` | `mint_calf_raise` |
+| 루나 🌙 | `luna_squat` | – | – | – |
+| 테오 🐻 | – | `theo_lunge` | `theo_glute_bridge` | `theo_calf_raise` |
+| 루미나 ✨ | `lumina_squat` | `lumina_lunge` | – | – |
+
+- `ExerciseVideoRegistry.shippedNames` 를 위 10개로 갱신하고, 홈 카드의 '영상' 배지도 스쿼트·런지·글루트 브릿지·카프 레이즈 4종에 붙도록 `hasSampleVideo` 를 맞췄다.
+
+### 3. 9:16 세로 영상은 세로 카드로 크게
+- 16:9 카드에 세로 영상을 넣으면 인물이 작아 보여서, 세로 영상(`portraitNames`)은 **화면 높이의 45% 세로 카드(9:16)** 로 보여 준다. 가로 영상(민트 스쿼트)·모션 가이드는 기존 16:9 그대로다.
+
+### 4. Veo 워터마크 제거
+- 오른쪽 아래 구석의 반짝이(Veo) 로고를 로고 모양 마스크 + `removelogo` 로 지우고 H.264(`yuv420p`, faststart)로 다시 인코딩했다(10종 전부, 영상 총 10.4MB).
 
 ## v0.3.0 신규 기능
 
@@ -97,12 +119,13 @@
 영상은 `app/src/main/res/raw/` 아래에 **`{캐릭터id}_{운동id}.mp4`** 이름으로 넣으면 코드 수정 없이 다음 빌드에서 바로 재생됩니다.
 
 ```
-res/raw/mint_squat.mp4     ← 지금 들어 있는 샘플 (민트 코치 + 스쿼트)
-res/raw/luna_jumping_jack.mp4
+res/raw/mint_squat.mp4          ← 가로 16:9 (민트 코치 + 스쿼트)
+res/raw/lumina_lunge.mp4        ← 세로 9:16 (루미나 + 런지)
 res/raw/theo_plank.mp4
 ```
 
-- 캐릭터 id: `mint`, `luna`, `theo` (`data/TrainerCharacter.kt`)
+- 세로(9:16) 영상은 `ExerciseVideoRegistry.portraitNames` 에 이름을 넣으면 훈련 화면이 세로 카드로 크게 보여 줍니다.
+- 캐릭터 id: `mint`, `luna`, `theo`, `lumina` (`data/TrainerCharacter.kt`)
 - 운동 id: `squat`, `lunge`, `glute_bridge`, `calf_raise`, `push_up`, `pike_push_up`, `superman`,
   `crunch`, `leg_raise`, `plank`, `bicycle_crunch`, `jumping_jack`, `mountain_climber`, `burpee`,
   `dumbbell_squat`, `dumbbell_shoulder_press`, `dumbbell_curl`, `dumbbell_bent_over_row`, `dumbbell_deadlift`
@@ -116,7 +139,7 @@ res/raw/theo_plank.mp4
 # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-- 단위 테스트: **142건** (운동 목록·루틴 코덱·코스 상태 머신·칼로리·스트릭/캘린더 집계·영상 이름 규칙·모션 포즈 + v0.3.0의 벽시계 타이머·알림 문구·30일 챌린지 계산·이어하기 직렬화·음성 안내·영상 용량 점검)
+- 단위 테스트: **144건** (운동 목록·루틴 코덱·코스 상태 머신·칼로리·스트릭/캘린더 집계·영상 이름 규칙·모션 포즈 + v0.3.0의 벽시계 타이머·알림 문구·30일 챌린지 계산·이어하기 직렬화·음성 안내·영상 용량 점검 + v0.4.0의 캐릭터 4명·영상 10종/세로 영상 목록·샘플 영상 4종)
 - 디버그 키: `app/debug.keystore` (SHA-256 `1C:DB:4F:63…`, 기존 SLG·TCG·기록장·게임통과 같은 키)
 
 ## 구조

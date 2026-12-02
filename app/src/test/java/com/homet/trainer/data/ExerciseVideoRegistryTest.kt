@@ -37,11 +37,33 @@ class ExerciseVideoRegistryTest {
     }
 
     @Test
-    fun `빌드에 들어 있는 영상은 민트 코치 스쿼트 한 개`() {
-        assertEquals(setOf("mint_squat"), ExerciseVideoRegistry.shippedNames)
+    fun `빌드에 들어 있는 영상은 네 캐릭터 10종`() {
+        assertEquals(
+            setOf(
+                "mint_squat", "mint_lunge", "mint_glute_bridge", "mint_calf_raise",
+                "luna_squat",
+                "theo_lunge", "theo_glute_bridge", "theo_calf_raise",
+                "lumina_squat", "lumina_lunge"
+            ),
+            ExerciseVideoRegistry.shippedNames
+        )
+        assertEquals(10, ExerciseVideoRegistry.shippedNames.size)
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "squat"))
-        assertFalse(ExerciseVideoRegistry.hasShippedVideo("luna", "squat"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("luna", "squat"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("theo", "calf_raise"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "squat"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "lunge"))
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("mint", "burpee"))
+        assertFalse(ExerciseVideoRegistry.hasShippedVideo("luna", "lunge"))
+    }
+
+    @Test
+    fun `세로 영상 이름은 실제로 들어 있는 영상과 같다`() {
+        assertTrue(ExerciseVideoRegistry.portraitNames.all { it in ExerciseVideoRegistry.shippedNames })
+        assertEquals(9, ExerciseVideoRegistry.portraitNames.size)
+        // 민트 스쿼트만 가로 16:9라 세로 목록에서 제외된다.
+        assertFalse("mint_squat" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_lunge" in ExerciseVideoRegistry.portraitNames)
     }
 
     @Test

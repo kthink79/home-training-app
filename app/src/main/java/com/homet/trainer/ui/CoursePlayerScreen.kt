@@ -123,6 +123,9 @@ fun CoursePlayerScreen(
             ExerciseVideoRegistry.resolveSource(context, character.id, it.id)
         } ?: VideoSource.Motion
     }
+    // 9:16 세로 영상이면 세로 카드로 크게 보여 준다.
+    val portraitVideo = (source as? VideoSource.Raw)
+        ?.let { ExerciseVideoRegistry.isPortraitResource(context, it.resId) } == true
 
     /** 휴식이 끝나면 할 다음 동작 문구(알림·음성 공용). */
     fun upcomingMoveLabel(): String {
@@ -408,7 +411,7 @@ fun CoursePlayerScreen(
             if (exercise != null) {
                 // 가운데 영역만 스크롤해 조작 버튼이 항상 화면 아래에 남게 한다.
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
                         ExerciseStage(
                             exercise = exercise,
                             character = character,
@@ -418,7 +421,8 @@ fun CoursePlayerScreen(
                             playing = prepLeft <= 0 && !engine.paused && engine.phase != CoursePhase.FINISHED,
                             cycleFraction = engine.cycleFraction,
                             paused = engine.paused && prepLeft <= 0,
-                            modifier = Modifier.fillMaxSize()
+                            portraitVideo = portraitVideo,
+                            modifier = Modifier.fillMaxWidth()
                         )
                         if (prepLeft > 0) {
                             CountdownOverlay(number = prepLeft, label = "곧 시작합니다", accent = accent)

@@ -50,8 +50,45 @@ object ExerciseVideoRegistry {
     fun resolveCustomName(characterId: String, exerciseId: String, available: Set<String>): String? =
         customCandidates(characterId, exerciseId).firstOrNull { it in available }
 
-    /** 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명). */
-    val shippedNames: Set<String> = setOf("mint_squat")
+    /**
+     * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
+     * v0.4.0: 민트 4종 · 루나 1종 · 테오 3종 · 루미나 2종.
+     */
+    val shippedNames: Set<String> = setOf(
+        "mint_squat",
+        "mint_lunge",
+        "mint_glute_bridge",
+        "mint_calf_raise",
+        "luna_squat",
+        "theo_lunge",
+        "theo_glute_bridge",
+        "theo_calf_raise",
+        "lumina_squat",
+        "lumina_lunge"
+    )
+
+    /**
+     * 세로(9:16)로 찍힌 영상 이름. 가로 16:9 카드에 넣으면 인물이 작아지므로
+     * 화면은 이 영상들만 세로 카드로 보여 준다. (민트 스쿼트만 가로 16:9)
+     */
+    val portraitNames: Set<String> = setOf(
+        "mint_lunge",
+        "mint_glute_bridge",
+        "mint_calf_raise",
+        "luna_squat",
+        "theo_lunge",
+        "theo_glute_bridge",
+        "theo_calf_raise",
+        "lumina_squat",
+        "lumina_lunge"
+    )
+
+    /** 리소스 id가 세로 영상인지(화면 레이아웃 선택용). */
+    fun isPortraitResource(context: Context, resId: Int): Boolean {
+        if (resId == 0) return false
+        val name = runCatching { context.resources.getResourceEntryName(resId) }.getOrNull() ?: return false
+        return name in portraitNames
+    }
 
     /** 런타임 리소스 조회. 없으면 0. */
     fun rawResId(context: Context, characterId: String, exerciseId: String): Int {

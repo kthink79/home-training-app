@@ -8,16 +8,26 @@ import org.junit.Test
 class TrainerCharacterTest {
 
     @Test
-    fun `캐릭터는 3명이고 id가 겹치지 않는다`() {
-        assertEquals(3, TrainerCharacters.all.size)
-        assertEquals(3, TrainerCharacters.all.map { it.id }.toSet().size)
-        assertEquals(listOf("mint", "luna", "theo"), TrainerCharacters.all.map { it.id })
+    fun `캐릭터는 4명이고 id가 겹치지 않는다`() {
+        assertEquals(4, TrainerCharacters.all.size)
+        assertEquals(4, TrainerCharacters.all.map { it.id }.toSet().size)
+        assertEquals(listOf("mint", "luna", "theo", "lumina"), TrainerCharacters.all.map { it.id })
     }
 
     @Test
-    fun `민트 코치만 기본 샘플 영상을 가진다`() {
-        assertEquals(listOf("mint"), TrainerCharacters.withVideo.map { it.id })
-        assertTrue(TrainerCharacters.mint.hasVideo)
+    fun `네 캐릭터 모두 앱 영상을 가진다`() {
+        assertEquals(listOf("mint", "luna", "theo", "lumina"), TrainerCharacters.withVideo.map { it.id })
+        assertTrue(TrainerCharacters.all.all { it.hasVideo })
+    }
+
+    @Test
+    fun `루미나 카드는 밸런스 코치로 채워져 있다`() {
+        val lumina = TrainerCharacters.lumina
+        assertEquals("루미나", lumina.name)
+        assertEquals("✨", lumina.emoji)
+        assertEquals("밸런스", lumina.role.split("·").first())
+        assertTrue(lumina.hasVideo)
+        assertEquals(lumina, TrainerCharacters.byId("lumina"))
     }
 
     @Test
@@ -43,9 +53,9 @@ class TrainerCharacterTest {
         val mintHalf = TrainerCharacters.mint.voice.halfway.first()
         val lunaHalf = TrainerCharacters.luna.voice.halfway.first()
         val theoHalf = TrainerCharacters.theo.voice.halfway.first()
-        assertNotEquals(mintHalf, lunaHalf)
-        assertNotEquals(lunaHalf, theoHalf)
-        assertNotEquals(mintHalf, theoHalf)
+        val luminaHalf = TrainerCharacters.lumina.voice.halfway.first()
+        assertEquals(4, setOf(mintHalf, lunaHalf, theoHalf, luminaHalf).size)
+        assertNotEquals(mintHalf, luminaHalf)
     }
 
     @Test

@@ -109,8 +109,11 @@ class ExerciseCatalogTest {
     }
 
     @Test
-    fun `스쿼트에만 샘플 영상 표시가 붙는다`() {
-        assertEquals(listOf("squat"), ExerciseCatalog.all.filter { it.hasSampleVideo }.map { it.id })
+    fun `영상이 들어 있는 네 종목에만 샘플 영상 표시가 붙는다`() {
+        assertEquals(
+            listOf("squat", "lunge", "glute_bridge", "calf_raise"),
+            ExerciseCatalog.all.filter { it.hasSampleVideo }.map { it.id }
+        )
     }
 
     @Test

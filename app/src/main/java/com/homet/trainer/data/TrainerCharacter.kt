@@ -67,7 +67,7 @@ object TrainerCharacters {
         emoji = "🌙",
         specialty = "유산소·전신 서킷",
         accent = 0xFF7C6BFF,
-        hasVideo = false,
+        hasVideo = true,
         voice = CoachVoice(
             greeting = "루나예요. 오늘은 템포 있게 달려 볼게요!",
             halfway = listOf("절반! 페이스 좋아요, 그대로 밀어붙여요!", "지금 속도 딱 좋아요!"),
@@ -86,7 +86,7 @@ object TrainerCharacters {
         emoji = "🐻",
         specialty = "근력·코어 집중",
         accent = 0xFFFFA24B,
-        hasVideo = false,
+        hasVideo = true,
         voice = CoachVoice(
             greeting = "테오예요. 천천히, 정확하게 갑니다.",
             halfway = listOf("절반. 힘은 배에서 나와요, 버텨 봐요.", "자세 좋아요. 그대로 유지해요."),
@@ -98,10 +98,30 @@ object TrainerCharacters {
         )
     )
 
-    val all: List<TrainerCharacter> = listOf(mint, luna, theo)
+    /** 루미나 — 부드러운 톤의 밸런스 코치. v0.4.0부터 스쿼트·런지 영상이 들어 있다. */
+    val lumina = TrainerCharacter(
+        id = "lumina",
+        name = "루미나",
+        role = "밸런스·하체 특화",
+        emoji = "✨",
+        specialty = "하체·밸런스 루틴",
+        accent = 0xFFB79CFF,
+        hasVideo = true,
+        voice = CoachVoice(
+            greeting = "루미나예요. 오늘은 호흡에 맞춰 천천히, 우아하게 움직여 볼까요?",
+            halfway = listOf("절반이에요. 자세가 참 고와요, 그대로 이어가요.", "지금 리듬 좋아요. 어깨 힘은 살짝 내려놓아요."),
+            lastTwo = listOf("두 개 남았어요. 마지막까지 정확하게!", "마지막 두 개, 천천히 그리고 끝까지."),
+            setDone = listOf("한 세트 완성! 몸이 한결 가벼워졌죠?", "세트 완료, 아주 매끄러웠어요."),
+            restStart = listOf("잠시 쉬어요. 길게 들이마시고 천천히 내쉬어요."),
+            restEnd = listOf("휴식 끝. 다시 중심을 잡고 시작해요."),
+            finish = listOf("오늘 운동 완성! 스스로를 칭찬해 줘도 좋아요.")
+        )
+    )
+
+    val all: List<TrainerCharacter> = listOf(mint, luna, theo, lumina)
 
     fun byId(id: String): TrainerCharacter = all.firstOrNull { it.id == id } ?: mint
 
-    /** 앱에 실제 영상이 있는 캐릭터(현재 민트 코치 1명). */
+    /** 앱에 실제 영상이 있는 캐릭터(전원). */
     val withVideo: List<TrainerCharacter> = all.filter { it.hasVideo }
 }

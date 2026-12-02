@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,6 +34,9 @@ import com.homet.trainer.ui.theme.TextMuted
 /**
  * 트레이닝·코스 화면이 함께 쓰는 운동 무대.
  * 영상(사용자 영상 → 앱 영상)이 있으면 반복 재생하고, 없으면 모션 가이드를 보여 준다.
+ *
+ * 9:16 세로로 찍힌 영상([portraitVideo])은 가로 카드에 넣으면 인물이 작아지므로
+ * 화면 높이의 45%만큼 세로 카드로 크게 보여 준다(가로 영상·모션 가이드는 기존 16:9).
  */
 @Composable
 fun ExerciseStage(
@@ -45,86 +50,95 @@ fun ExerciseStage(
     paused: Boolean,
     modifier: Modifier = Modifier,
     aspectRatio: Float = 16f / 9f,
+    portraitVideo: Boolean = false,
     overlayText: String? = null
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(aspectRatio)
-            .clip(RoundedCornerShape(24.dp))
-            .background(Brush.verticalGradient(listOf(Surface2, Color(0xFF0A1014))))
-    ) {
-        when (source) {
-            is VideoSource.Custom -> LoopVideo(
-                file = source.file,
-                speed = speed,
-                playing = playing,
-                modifier = Modifier.fillMaxSize()
-            )
-
-            is VideoSource.Raw -> LoopVideo(
-                rawResId = source.resId,
-                speed = speed,
-                playing = playing,
-                modifier = Modifier.fillMaxSize()
-            )
-
-            VideoSource.Motion -> MotionGuide(
-                exerciseId = exercise.id,
-                accent = accent,
-                phase = cycleFraction,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+    val portraitHeight = (LocalConfiguration.current.screenHeightDp * 0.45f).dp
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .then(
+                    if (portraitVideo) {
+                        Modifier.height(portraitHeight).aspectRatio(9f / 16f)
+                    } else {
+                        Modifier.fillMaxWidth().aspectRatio(aspectRatio)
+                    }
+                )
+                .clip(RoundedCornerShape(24.dp))
+                .background(Brush.verticalGradient(listOf(Surface2, Color(0xFF0A1014))))
         ) {
-            Pill(text = "${character.emoji} ${character.name}", color = accent, filled = true)
-            Pill(
-                text = if (source.hasVideo) {
-                    "${ExerciseVideoRegistry.sourceLabel(source)} ${"%.2f".format(speed).trimEnd('0').trimEnd('.')}x"
-                } else {
-                    "모션 가이드"
-                },
-                color = if (source.hasVideo) Mint else TextMuted
-            )
-        }
+            when (source) {
+                is VideoSource.Custom -> LoopVideo(
+                    file = source.file,
+                    speed = speed,
+                    playing = playing,
+                    modifier = Modifier.fillMaxSize()
+                )
 
-        if (paused) {
-            Box(
-                modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("일시정지", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                is VideoSource.Raw -> LoopVideo(
+                    rawResId = source.resId,
+                    speed = speed,
+                    playing = playing,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                VideoSource.Motion -> MotionGuide(
+                    exerciseId = exercise.id,
+                    accent = accent,
+                    phase = cycleFraction,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
-        }
 
-        if (overlayText != null) {
-            Text(
-                text = overlayText,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.9f),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.38f))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                textAlign = TextAlign.Center
-            )
-        } else if (source is VideoSource.Motion) {
-            Text(
-                text = exercise.formPoints.firstOrNull().orEmpty(),
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.85f),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.35f))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                textAlign = TextAlign.Center
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Pill(text = "${character.emoji} ${character.name}", color = accent, filled = true)
+                Pill(
+                    text = if (source.hasVideo) {
+                        "${ExerciseVideoRegistry.sourceLabel(source)} ${"%.2f".format(speed).trimEnd('0').trimEnd('.')}x"
+                    } else {
+                        "모션 가이드"
+                    },
+                    color = if (source.hasVideo) Mint else TextMuted
+                )
+            }
+
+            if (paused) {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("일시정지", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                }
+            }
+
+            if (overlayText != null) {
+                Text(
+                    text = overlayText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.9f),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.38f))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    textAlign = TextAlign.Center
+                )
+            } else if (source is VideoSource.Motion) {
+                Text(
+                    text = exercise.formPoints.firstOrNull().orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.35f))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
