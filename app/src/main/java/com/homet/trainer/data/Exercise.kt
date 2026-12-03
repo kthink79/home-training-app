@@ -61,8 +61,8 @@ data class Exercise(
 }
 
 /**
- * 홈트 운동 19종.
- * 맨몸 14종(하체 4 · 상체 3 · 코어 4 · 전신·유산소 3) + 아령 5종(하체 2 · 상체 3).
+ * 홈트 운동 30종.
+ * 맨몸 23종(하체 7 · 상체 5 · 코어 7 · 전신·유산소 4) + 아령 7종(하체 2 · 상체 4 · 코어 1).
  */
 object ExerciseCatalog {
 
@@ -102,6 +102,62 @@ object ExerciseCatalog {
         met = 5.0f,
         lowBackFriendly = true,
         lowBackNote = "상체를 세우고 골반을 정면으로 유지하면 허리 부담이 적어요"
+    )
+
+    val wideSquat = Exercise(
+        id = "wide_squat",
+        name = "와이드 스쿼트",
+        group = MuscleGroup.LOWER,
+        moveType = MoveType.REPS,
+        targets = "허벅지 안쪽·엉덩이",
+        formPoints = listOf(
+            "발을 어깨너비 1.5배로 넓게 벌리고 발끝은 15도 밖으로",
+            "무릎은 발끝 방향으로 벌리며 엉덩이를 뒤로",
+            "허벅지가 바닥과 평행할 때까지 앉았다 일어난다"
+        ),
+        defaultReps = 12,
+        quietAlternative = "천천히 앉고 일어나면 소리 없이 할 수 있습니다",
+        breathingTip = "앉을 때 들이마시고, 일어나며 길게 내쉬세요",
+        met = 5.0f,
+        lowBackFriendly = true,
+        lowBackNote = "무릎을 안쪽으로 모으지 말고 허리를 곧게 세운 채 엉덩이부터 뒤로 보내요"
+    )
+
+    val sideLunge = Exercise(
+        id = "side_lunge",
+        name = "사이드 런지",
+        group = MuscleGroup.LOWER,
+        moveType = MoveType.REPS,
+        targets = "허벅지 안쪽·엉덩이 옆",
+        formPoints = listOf(
+            "한 발을 옆으로 크게 내딛는다",
+            "내딛은 쪽 무릎을 굽히고 반대 다리는 편다",
+            "엉덩이를 뒤로 빼며 좌우를 번갈아"
+        ),
+        defaultReps = 10,
+        quietAlternative = "발을 끌지 않고 들어 옮기면 아파트에서도 조용합니다",
+        breathingTip = "옆으로 내려갈 때 들이마시고, 일어나며 내쉬세요",
+        met = 5.0f,
+        lowBackNote = "상체를 세우고 엉덩이를 뒤로 보내면 허리 부담이 줄어요"
+    )
+
+    val wallSit = Exercise(
+        id = "wall_sit",
+        name = "월 싯",
+        group = MuscleGroup.LOWER,
+        moveType = MoveType.TIME,
+        targets = "허벅지 앞·엉덩이",
+        formPoints = listOf(
+            "등과 엉덩이를 벽에 붙이고 서서 발을 앞으로",
+            "허벅지가 바닥과 평행, 무릎이 90도가 되게 앉는다",
+            "허리를 벽에 평평하게 붙이고 버틴다"
+        ),
+        defaultSeconds = 30,
+        quietAlternative = "자세를 유지하는 동작이라 소음이 전혀 없습니다",
+        breathingTip = "숨을 참지 말고 편하게 들이마시고 내쉬며 버티세요",
+        met = 3.5f,
+        lowBackFriendly = true,
+        lowBackNote = "허리를 벽에서 떼지 말고 허리와 벽 사이에 손이 겨우 들어갈 정도로 붙여요"
     )
 
     val gluteBridge = Exercise(
@@ -194,6 +250,40 @@ object ExerciseCatalog {
         met = 3.0f
     )
 
+    val chairDips = Exercise(
+        id = "chair_dips",
+        name = "체어 딥스",
+        group = MuscleGroup.UPPER,
+        moveType = MoveType.REPS,
+        targets = "삼두·어깨 앞",
+        formPoints = listOf(
+            "튼튼한 의자 끝에 손을 짚고 엉덩이를 띄운다",
+            "팔꿈치를 뒤로 굽혀 엉덩이를 의자 가까이 내린다",
+            "어깨가 으쓱하지 않게 몸통은 의자에 붙여 유지"
+        ),
+        defaultReps = 10,
+        quietAlternative = "의자를 벽 가까이 두고 천천히 하면 흔들림과 소리가 적습니다",
+        breathingTip = "내려갈 때 들이마시고, 밀어 올리며 내쉬세요",
+        met = 5.0f
+    )
+
+    val shoulderTap = Exercise(
+        id = "shoulder_tap",
+        name = "플랭크 숄더 탭",
+        group = MuscleGroup.UPPER,
+        moveType = MoveType.REPS,
+        targets = "어깨·코어",
+        formPoints = listOf(
+            "팔을 편 플랭크(하이 플랭크) 자세에서 시작",
+            "한 손을 반대쪽 어깨에 가볍게 톡 짚는다",
+            "골반이 흔들리지 않게 배에 힘을 유지"
+        ),
+        defaultReps = 16,
+        quietAlternative = "무릎을 대고 하는 플랭크로 바꾸면 소리가 거의 없습니다",
+        breathingTip = "손을 짚을 때 짧게 내쉬고, 엉덩이는 낮게 유지하세요",
+        met = 4.5f
+    )
+
     val crunch = Exercise(
         id = "crunch",
         name = "크런치·윗몸일으키기",
@@ -263,6 +353,62 @@ object ExerciseCatalog {
         met = 4.5f
     )
 
+    val birdDog = Exercise(
+        id = "bird_dog",
+        name = "버드독",
+        group = MuscleGroup.CORE,
+        moveType = MoveType.REPS,
+        targets = "허리 주변·엉덩이·등",
+        formPoints = listOf(
+            "네발 자세에서 팔은 어깨 아래, 무릎은 골반 아래",
+            "한쪽 팔과 반대쪽 다리를 길게 뻗는다",
+            "허리가 흔들리지 않게 1~2초 버티고 바꾼다"
+        ),
+        defaultReps = 10,
+        quietAlternative = "바닥에서 하는 정지 자세라 소음이 없습니다",
+        breathingTip = "팔·다리를 뻗을 때 내쉬고, 모을 때 들이마셔요",
+        met = 3.0f,
+        lowBackFriendly = true,
+        lowBackNote = "팔·다리를 많이 들어 올리지 말고 허리 높이에서 멈추면 허리 부담이 거의 없어요"
+    )
+
+    val deadBug = Exercise(
+        id = "dead_bug",
+        name = "데드버그",
+        group = MuscleGroup.CORE,
+        moveType = MoveType.REPS,
+        targets = "코어·허리 안정",
+        formPoints = listOf(
+            "누워 팔은 천장, 무릎은 90도로 들어 올린다",
+            "허리를 바닥에 붙인 채 한쪽 팔과 반대쪽 다리를 뻗는다",
+            "허리가 뜨기 직전까지만 뻗고 돌아온다"
+        ),
+        defaultReps = 10,
+        quietAlternative = "바닥에서 천천히 하는 동작이라 소음이 없습니다",
+        breathingTip = "팔·다리를 뻗을 때 내쉬고, 돌아올 때 들이마셔요",
+        met = 3.5f,
+        lowBackFriendly = true,
+        lowBackNote = "허리가 바닥에서 뜨면 뻗는 범위를 줄이세요 — 허리 통증 재활에 많이 쓰는 동작이에요"
+    )
+
+    val sidePlank = Exercise(
+        id = "side_plank",
+        name = "사이드 플랭크",
+        group = MuscleGroup.CORE,
+        moveType = MoveType.TIME,
+        targets = "옆구리·둔근",
+        formPoints = listOf(
+            "옆으로 누워 팔꿈치를 어깨 바로 아래에 둔다",
+            "엉덩이를 띄워 머리·골반·발끝이 한 줄",
+            "한쪽 30초씩, 골반이 떨어지지 않게"
+        ),
+        defaultSeconds = 30,
+        quietAlternative = "정지 자세라 소음이 전혀 없습니다",
+        breathingTip = "숨을 참지 말고 천천히 들이마시고 내쉬며 버티세요",
+        met = 3.8f,
+        lowBackNote = "아래쪽 어깨를 으쓱하지 말고 골반을 살짝 말아 허리가 꺾이지 않게 유지하세요"
+    )
+
     val jumpingJack = Exercise(
         id = "jumping_jack",
         name = "팔벌려뛰기",
@@ -277,6 +423,24 @@ object ExerciseCatalog {
         defaultReps = 20,
         quietAlternative = "제자리 사이드 스텝으로 팔만 크게 벌려 뛰지 않아도 같은 효과",
         breathingTip = "동작 내내 짧게 끊지 말고 리듬 있게 숨을 쉬세요",
+        met = 8.0f,
+        lowBackFriendly = true
+    )
+
+    val highKnees = Exercise(
+        id = "high_knees",
+        name = "하이 니즈",
+        group = MuscleGroup.FULL_BODY,
+        moveType = MoveType.REPS,
+        targets = "전신·심폐",
+        formPoints = listOf(
+            "제자리에서 무릎을 허리 높이까지 번갈아 올린다",
+            "상체는 세우고 팔은 달리기처럼 앞뒤로",
+            "발볼로 가볍게 착지하며 리듬을 유지"
+        ),
+        defaultReps = 30,
+        quietAlternative = "무릎을 허리 높이까지 올리지 않고 '제자리 걷기'로 바꾸면 아랫집 소리 걱정이 없습니다",
+        breathingTip = "빠르게 끊지 말고 리듬에 맞춰 짧게 숨을 쉬세요",
         met = 8.0f,
         lowBackFriendly = true
     )
@@ -414,16 +578,55 @@ object ExerciseCatalog {
         lowBackNote = "허리를 굽히지 말고 가슴을 편 채 엉덩이를 뒤로 빼세요"
     )
 
-    /** 홈에 노출되는 순서: 맨몸 하체 → 상체 → 코어 → 전신, 이어서 아령 5종. */
-    val all: List<Exercise> = listOf(
-        squat, lunge, gluteBridge, calfRaise,
-        pushUp, pikePushUp, superman,
-        crunch, legRaise, plank, bicycleCrunch,
-        jumpingJack, mountainClimber, burpee,
-        dumbbellSquat, dumbbellShoulderPress, dumbbellCurl, dumbbellBentOverRow, dumbbellDeadlift
+    val dumbbellLateralRaise = Exercise(
+        id = "dumbbell_lateral_raise",
+        name = "덤벨 레터럴 레이즈",
+        group = MuscleGroup.UPPER,
+        moveType = MoveType.REPS,
+        targets = "어깨 옆·승모근",
+        formPoints = listOf(
+            "덤벨을 몸 옆에 들고 팔꿈치를 살짝 굽힌다",
+            "팔을 어깨 높이까지 옆으로 들어 올린다",
+            "어깨를 으쓱하지 말고 천천히 내린다"
+        ),
+        defaultReps = 12,
+        quietAlternative = "무게를 가볍게 하고 천천히 들면 소리가 거의 없습니다",
+        equipment = Equipment.DUMBBELL,
+        breathingTip = "들어 올릴 때 내쉬고, 내릴 때 들이마셔요",
+        met = 3.5f,
+        lowBackNote = "허리를 젖히지 말고 배에 힘을 주고 서서 하세요"
     )
 
-    /** 아령 운동 5종. */
+    val dumbbellRussianTwist = Exercise(
+        id = "dumbbell_russian_twist",
+        name = "덤벨 러시안 트위스트",
+        group = MuscleGroup.CORE,
+        moveType = MoveType.REPS,
+        targets = "옆구리·복부",
+        formPoints = listOf(
+            "앉아서 무릎을 굽히고 상체를 살짝 뒤로 젖힌다",
+            "덤벨을 두 손으로 잡고 좌우로 돌린다",
+            "팔이 아니라 갈비뼈를 돌린다는 느낌으로"
+        ),
+        defaultReps = 16,
+        quietAlternative = "바닥에 앉아 천천히 돌리면 소리가 나지 않습니다",
+        equipment = Equipment.DUMBBELL,
+        breathingTip = "몸을 돌릴 때 내쉬고, 가운데로 올 때 들이마셔요",
+        met = 4.0f,
+        lowBackNote = "허리를 말아 둥글게 만들고 돌리면 허리 부담이 줄어요"
+    )
+
+    /** 홈에 노출되는 순서: 맨몸 하체 → 상체 → 코어 → 전신, 이어서 아령 7종. */
+    val all: List<Exercise> = listOf(
+        squat, lunge, wideSquat, sideLunge, wallSit, gluteBridge, calfRaise,
+        pushUp, pikePushUp, superman, chairDips, shoulderTap,
+        crunch, legRaise, plank, bicycleCrunch, birdDog, deadBug, sidePlank,
+        jumpingJack, mountainClimber, burpee, highKnees,
+        dumbbellSquat, dumbbellShoulderPress, dumbbellCurl, dumbbellBentOverRow,
+        dumbbellDeadlift, dumbbellLateralRaise, dumbbellRussianTwist
+    )
+
+    /** 아령 운동 7종. */
     val dumbbells: List<Exercise> = all.filter { it.isDumbbell }
 
     /** 허리 부담 적은 운동(필터·배지). */
@@ -441,7 +644,7 @@ object ExerciseCatalog {
 
     /**
      * 홈 화면 필터 3종(부위 · 장비 · 허리 부담 적은)을 한 번에 적용한다.
-     * 모두 null/false면 전체 19종.
+     * 모두 null/false면 전체 30종.
      */
     fun filtered(
         group: MuscleGroup? = null,

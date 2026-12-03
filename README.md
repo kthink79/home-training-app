@@ -3,7 +3,7 @@
 집에서 맨몸·아령으로 하는 홈트레이닝을 도와주는 안드로이드 앱입니다.
 운동 영상(또는 모션 가이드)을 보며 세트·횟수를 자동으로 세고, 캐릭터 코치가 한국어 음성으로 응원합니다.
 
-- 버전: **v0.4.3** (versionCode 7) — 횟수 카운트 멘트 정리·휴식 중 영상 정지
+- 버전: **v0.4.4** (versionCode 8) — 11종 운동 추가(총 30종) · 테오 스쿼트 영상
 - 기술: Kotlin + Jetpack Compose + Material 3, minSdk 26 / targetSdk 35
 - 패키지: `com.homet.trainer`
 
@@ -11,10 +11,37 @@
 
 | 탭 | 내용 |
 | --- | --- |
-| 🏠 홈 | 오늘 완료(세트·예상 kcal·연속 일수), **이어하기 카드**, 층간 소음 안심 모드, **부위 필터 + 장비 필터(맨몸/아령) + 허리 부담 적은 필터**, 19종 운동 카드, 30일 챌린지 진입, 영상 관리 진입, 설정(⚙️) |
+| 🏠 홈 | 오늘 완료(세트·예상 kcal·연속 일수), **이어하기 카드**, 층간 소음 안심 모드, **부위 필터 + 장비 필터(맨몸/아령) + 허리 부담 적은 필터**, 30종 운동 카드, 30일 챌린지 진입, 영상 관리 진입, 설정(⚙️) |
 | 📋 루틴 | **추천 프리셋 코스 4종**(하체 집중 / 상체·아령 / 전신 유산소 / 허리 부담 적은 코어·스트레칭), **나만의 루틴** 만들기·수정·삭제·시작 |
 | 🏅 챌린지 | **목적별 30일 챌린지 4종**과 출석 도장(30칸)·진행률·연속 출석 |
 | 📅 기록 | **월간 출석 캘린더**, 이번 주 출석, **연속 운동 일수(스트릭)**, **부위별 밸런스(최근 30일)**, 오늘·이번 달·누적 예상 kcal |
+
+## v0.4.4 변경 내용
+
+### 1. 운동 11종 추가 (19종 → 30종)
+사용자가 요청한 11종을 부위·장비·횟수/시간형에 맞춰 카탈로그에 넣었다.
+
+| 부위 | 운동 | id | 장비 | 유형 | 기본 목표 |
+| --- | --- | --- | --- | --- | --- |
+| 하체 | 와이드 스쿼트 | `wide_squat` | 맨몸 | 횟수 | 12회 |
+| 하체 | 월 싯 | `wall_sit` | 맨몸 | **시간** | 30초 |
+| 하체 | 사이드 런지 | `side_lunge` | 맨몸 | 횟수 | 10회 |
+| 상체 | 체어 딥스 | `chair_dips` | 맨몸 | 횟수 | 10회 |
+| 상체 | 플랭크 숄더 탭 | `shoulder_tap` | 맨몸 | 횟수 | 16회 |
+| 코어 | 버드독 | `bird_dog` | 맨몸 | 횟수 | 10회 |
+| 코어 | 데드버그 | `dead_bug` | 맨몸 | 횟수 | 10회 |
+| 코어 | 사이드 플랭크 | `side_plank` | 맨몸 | **시간** | 30초 |
+| 전신 | 하이 니즈 | `high_knees` | 맨몸 | 횟수 | 30회 |
+| 상체 | 덤벨 레터럴 레이즈 | `dumbbell_lateral_raise` | 아령 | 횟수 | 12회 |
+| 코어 | 덤벨 러시안 트위스트 | `dumbbell_russian_twist` | 아령 | 횟수 | 16회 |
+
+- 종목마다 한국어 이름·목표 부위·자세 포인트 3줄·호흡법·층간 소음 대체 동작·MET 값을 채웠다.
+- 허리 부담 적은 종목(`lowBackFriendly`)에 **와이드 스쿼트·월 싯·버드독·데드버그**를 추가하고 각각 허리 안내 문구를 달았다.
+- 모션 가이드(`ExerciseMotions`)에 11종 전용 A↔B 자세를 추가하고, 모든 운동 id에 전용 스크립트가 있는지 검사하는 테스트를 넣었다.
+
+### 2. 테오(Theo) 캐릭터 스쿼트 영상 탑재
+- `res/raw/theo_squat.mp4` — 기존 테오 3종(런지·글루트 브릿지·카프 레이즈)과 같은 외형·구도·2.5D 게임 CG 톤, 9:16 세로.
+- `ExerciseVideoRegistry.shippedNames`/`portraitNames`에 등록해 테오를 고르면 스쿼트도 영상으로 재생된다(영상 13종·세로 12종).
 
 ## v0.4.3 변경 내용
 
@@ -160,12 +187,12 @@
 - 규칙에 맞는 이름은 여러 개를 한 번에 넣어도 **자동 매칭**, 이름이 다르면 '운동 지정'으로 연결
 - 재생 우선순위: **사용자 영상(`custom_videos`) → `res/raw/{character}_{exercise}` → `res/raw/{exercise}` → 모션 가이드**
 
-## 운동 목록 (19종)
+## 운동 목록 (30종)
 
-- 하체(6): 스쿼트, 런지, 글루트 브릿지, 카프 레이즈, 덤벨 고블릿 스쿼트, 덤벨 루마니안 데드리프트
-- 상체(6): 푸시업, 파이크 푸시업, 슈퍼맨 등운동, 덤벨 숄더프레스, 덤벨 바이셉스 컬, 덤벨 벤트오버 로우
-- 코어(4): 크런치·윗몸일으키기, 레그 레이즈, 플랭크(시간형), 바이시클 크런치
-- 전신·유산소(3): 팔벌려뛰기, 마운틴 클라이머, 버피
+- 하체(9): 스쿼트, 런지, 글루트 브릿지, 카프 레이즈, 와이드 스쿼트, 사이드 런지, 월 싯(시간형), 덤벨 고블릿 스쿼트, 덤벨 루마니안 데드리프트
+- 상체(9): 푸시업, 파이크 푸시업, 슈퍼맨 등운동, 체어 딥스, 플랭크 숄더 탭, 덤벨 숄더프레스, 덤벨 바이셉스 컬, 덤벨 벤트오버 로우, 덤벨 레터럴 레이즈
+- 코어(8): 크런치·윗몸일으키기, 레그 레이즈, 플랭크(시간형), 바이시클 크런치, 버드독, 데드버그, 사이드 플랭크(시간형), 덤벨 러시안 트위스트
+- 전신·유산소(4): 팔벌려뛰기, 마운틴 클라이머, 버피, 하이 니즈
 
 층간 소음 안심 모드를 켜면 뛰는 동작(팔벌려뛰기·마운틴 클라이머·버피 등)에 무소음 대체 동작 안내가 함께 표시됩니다.
 
@@ -182,9 +209,12 @@ res/raw/theo_plank.mp4
 
 - 세로(9:16) 영상은 `ExerciseVideoRegistry.portraitNames` 에 이름을 넣으면 훈련 화면이 세로 카드로 크게 보여 줍니다.
 - 캐릭터 id: `mint`, `luna`, `theo`, `lumina` (`data/TrainerCharacter.kt`)
-- 운동 id: `squat`, `lunge`, `glute_bridge`, `calf_raise`, `push_up`, `pike_push_up`, `superman`,
-  `crunch`, `leg_raise`, `plank`, `bicycle_crunch`, `jumping_jack`, `mountain_climber`, `burpee`,
-  `dumbbell_squat`, `dumbbell_shoulder_press`, `dumbbell_curl`, `dumbbell_bent_over_row`, `dumbbell_deadlift`
+- 운동 id: `squat`, `lunge`, `glute_bridge`, `calf_raise`, `wide_squat`, `wall_sit`, `side_lunge`,
+  `push_up`, `pike_push_up`, `superman`, `chair_dips`, `shoulder_tap`,
+  `crunch`, `leg_raise`, `plank`, `bicycle_crunch`, `bird_dog`, `dead_bug`, `side_plank`,
+  `jumping_jack`, `mountain_climber`, `burpee`, `high_knees`,
+  `dumbbell_squat`, `dumbbell_shoulder_press`, `dumbbell_curl`, `dumbbell_bent_over_row`, `dumbbell_deadlift`,
+  `dumbbell_lateral_raise`, `dumbbell_russian_twist`
 - 캐릭터 전용 영상이 없으면 `{운동id}.mp4` 공용 영상 → 그것도 없으면 Compose 모션 가이드 순서로 대체됩니다
 
 ## 빌드·테스트
@@ -195,13 +225,13 @@ res/raw/theo_plank.mp4
 # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-- 단위 테스트: **149건** (v0.4.3에서 남은 횟수 멘트 제거 검증 · 번짐 감지 · `StagePlaybackTest` 휴식 중 재생 금지 테스트를 추가, 144 → 149건) (운동 목록·루틴 코덱·코스 상태 머신·칼로리·스트릭/캘린더 집계·영상 이름 규칙·모션 포즈 + v0.3.0의 벽시계 타이머·알림 문구·30일 챌린지 계산·이어하기 직렬화·음성 안내·영상 용량 점검 + v0.4.0의 캐릭터 4명·영상 목록·샘플 영상 4종)
+- 단위 테스트: **153건** (v0.4.4에서 11종 카탈로그·장비/부위 배정·시간형 3종·신규 허리 부담 종목·모션 스크립트 누락 검사·영상 13종/세로 12종 검사를 추가, 149 → 153건) (운동 목록·루틴 코덱·코스 상태 머신·칼로리·스트릭/캘린더 집계·영상 이름 규칙·모션 포즈 + v0.3.0의 벽시계 타이머·알림 문구·30일 챌린지 계산·이어하기 직렬화·음성 안내·영상 용량 점검 + v0.4.0의 캐릭터 4명·영상 목록·샘플 영상 4종)
 - 디버그 키: `app/debug.keystore` (SHA-256 `1C:DB:4F:63…`, 기존 SLG·TCG·기록장·게임통과 같은 키)
 
 ## 구조
 
 ```
-data/Exercise.kt              운동 19종 카탈로그(부위·장비·MET·호흡 팁·허리 안내)
+data/Exercise.kt              운동 30종 카탈로그(부위·장비·MET·호흡 팁·허리 안내)
 data/Routine.kt               RoutineItem/Routine/Catalog(프리셋 4종)/Codec/Store
 data/Challenge.kt             30일 챌린지 4종 카탈로그
 +data/ChallengeProgress.kt     챌린지 진행 기록 Codec/통계/Store(출석 도장)

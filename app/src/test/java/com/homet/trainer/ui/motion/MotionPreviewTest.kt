@@ -17,6 +17,16 @@ class MotionPreviewTest {
     private val exercises = ExerciseCatalog.all.map { it.id to it.name }
 
     @Test
+    fun `모든 운동에 전용 모션 스크립트가 있다`() {
+        val missing = exercises.filter { (id, _) -> !ExerciseMotions.has(id) }.map { it.second }
+        assertTrue("모션 가이드가 빠진 운동: $missing", missing.isEmpty())
+        assertTrue(
+            "운동 수와 스크립트 수가 다름",
+            ExerciseMotions.scriptedCount >= ExerciseCatalog.totalCount
+        )
+    }
+
+    @Test
     fun `모든 운동의 관절이 화면 안에 있다`() {
         exercises.forEach { (id, name) ->
             val script = ExerciseMotions.forExercise(id)

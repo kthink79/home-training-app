@@ -1,7 +1,7 @@
 package com.homet.trainer.ui.motion
 
 /**
- * 14종 운동의 모션 가이드 반복 동작.
+ * 30종 운동의 모션 가이드 반복 동작.
  * 영상이 아직 없는 종목은 이 A↔B 자세를 캐릭터 색으로 부드럽게 오가며 보여 준다.
  * (영상이 추가되면 그 종목은 자동으로 영상 재생으로 바뀐다.)
  */
@@ -304,10 +304,191 @@ object ExerciseMotions {
                 armR = 8f, foreR = 10f
             ),
             note = "엉덩이를 뒤로 빼며 덤벨을 다리 앞으로 내린다"
+        ),
+        "wide_squat" to MotionScript(
+            from = Pose(
+                hipY = 0.58f, lean = 2f,
+                thighL = -22f, shinL = 6f,
+                thighR = 22f, shinR = -6f,
+                armL = 80f, foreL = 88f,
+                armR = 84f, foreR = 92f
+            ),
+            to = Pose(
+                hipY = 0.70f, lean = 16f,
+                thighL = 40f, shinL = -34f,
+                thighR = 46f, shinR = -38f,
+                armL = 86f, foreL = 92f,
+                armR = 90f, foreR = 96f
+            ),
+            note = "발을 넓게 벌리고 앉았다 일어난다"
+        ),
+        "side_lunge" to MotionScript(
+            from = Pose(
+                hipY = 0.58f, lean = 2f,
+                thighL = -16f, shinL = 6f,
+                thighR = 16f, shinR = -6f,
+                armL = 70f, foreL = 80f,
+                armR = 74f, foreR = 84f
+            ),
+            to = Pose(
+                hipY = 0.72f, lean = 10f,
+                thighL = 62f, shinL = -54f,
+                thighR = -52f, shinR = -8f,
+                armL = 74f, foreL = 84f,
+                armR = 78f, foreR = 88f
+            ),
+            note = "옆으로 내딛고 앉았다 일어난다"
+        ),
+        "wall_sit" to MotionScript(
+            from = Pose(
+                hipY = 0.58f, lean = -2f,
+                thighL = -4f, shinL = 3f,
+                thighR = 4f, shinR = -3f,
+                armL = 30f, foreL = 44f,
+                armR = 34f, foreR = 48f
+            ),
+            to = Pose(
+                hipY = 0.70f, lean = -2f,
+                thighL = 86f, shinL = 2f,
+                thighR = 90f, shinR = -2f,
+                armL = 36f, foreL = 50f,
+                armR = 40f, foreR = 54f
+            ),
+            note = "등을 벽에 붙이고 허벅지가 바닥과 평행하게 버틴다"
+        ),
+        "chair_dips" to MotionScript(
+            from = Pose(
+                hipY = 0.64f, lean = 8f,
+                thighL = 76f, shinL = 8f,
+                thighR = 80f, shinR = 4f,
+                armL = -150f, foreL = -60f,
+                armR = -146f, foreR = -56f
+            ),
+            to = Pose(
+                hipY = 0.74f, lean = 4f,
+                thighL = 74f, shinL = 6f,
+                thighR = 78f, shinR = 2f,
+                armL = -118f, foreL = -70f,
+                armR = -114f, foreR = -66f
+            ),
+            note = "의자에 손을 짚고 팔꿈치를 굽혀 내려갔다 올라온다"
+        ),
+        "shoulder_tap" to MotionScript(
+            from = Pose(
+                hipX = 0.46f, hipY = 0.62f, lean = 80f,
+                thighL = -49f, shinL = -49f,
+                thighR = -45f, shinR = -45f,
+                armL = 2f, foreL = 2f,
+                armR = 5f, foreR = 3f
+            ),
+            to = Pose(
+                hipX = 0.46f, hipY = 0.62f, lean = 80f,
+                thighL = -49f, shinL = -49f,
+                thighR = -45f, shinR = -45f,
+                armL = 46f, foreL = 84f,
+                armR = 5f, foreR = 3f
+            ),
+            note = "플랭크에서 한 손으로 반대쪽 어깨를 짚는다"
+        ),
+        "bird_dog" to MotionScript(
+            from = Pose(
+                hipX = 0.50f, hipY = 0.62f, lean = 90f,
+                thighL = 2f, shinL = -2f,
+                thighR = -2f, shinR = 2f,
+                armL = 0f, foreL = 0f,
+                armR = 3f, foreR = 1f
+            ),
+            to = Pose(
+                hipX = 0.50f, hipY = 0.62f, lean = 90f,
+                thighL = 2f, shinL = -2f,
+                thighR = -92f, shinR = -90f,
+                armL = 92f, foreL = 90f,
+                armR = 3f, foreR = 1f
+            ),
+            note = "한 팔과 반대쪽 다리를 길게 뻗는다"
+        ),
+        "dead_bug" to MotionScript(
+            from = Pose(
+                hipX = 0.45f, hipY = 0.88f, lean = -90f,
+                thighL = 178f, shinL = 88f,
+                thighR = 174f, shinR = 84f,
+                armL = -178f, foreL = -176f,
+                armR = 178f, foreR = 176f
+            ),
+            to = Pose(
+                hipX = 0.45f, hipY = 0.88f, lean = -90f,
+                thighL = 178f, shinL = 88f,
+                thighR = 104f, shinR = 98f,
+                armL = -92f, foreL = -90f,
+                armR = 178f, foreR = 176f
+            ),
+            note = "허리를 바닥에 붙인 채 팔과 반대 다리를 뻗는다"
+        ),
+        "side_plank" to MotionScript(
+            from = Pose(
+                hipX = 0.46f, hipY = 0.78f, lean = 84f,
+                thighL = -62f, shinL = -60f,
+                thighR = -58f, shinR = -56f,
+                armL = 18f, foreL = 64f,
+                armR = 22f, foreR = 68f
+            ),
+            to = Pose(
+                hipX = 0.46f, hipY = 0.66f, lean = 86f,
+                thighL = -62f, shinL = -60f,
+                thighR = -58f, shinR = -56f,
+                armL = 16f, foreL = 62f,
+                armR = 20f, foreR = 66f
+            ),
+            note = "옆으로 누워 엉덩이를 띄우고 한 줄로 버틴다"
+        ),
+        "high_knees" to MotionScript(
+            from = Pose(
+                hipY = 0.58f, lean = 2f,
+                thighL = 94f, shinL = 40f,
+                thighR = -8f, shinR = 4f,
+                armL = -60f, foreL = 40f,
+                armR = 60f, foreR = 110f
+            ),
+            to = Pose(
+                hipY = 0.58f, lean = 2f,
+                thighL = -8f, shinL = 4f,
+                thighR = 94f, shinR = 40f,
+                armL = 60f, foreL = 110f,
+                armR = -60f, foreR = 40f
+            ),
+            note = "무릎을 허리 높이까지 번갈아 올린다"
+        ),
+        "dumbbell_lateral_raise" to MotionScript(
+            from = STAND.copy(armL = -8f, foreL = -6f, armR = 8f, foreR = 6f),
+            to = STAND.copy(armL = -86f, foreL = -88f, armR = 86f, foreR = 88f),
+            note = "덤벨을 어깨 높이까지 옆으로 들어 올린다"
+        ),
+        "dumbbell_russian_twist" to MotionScript(
+            from = Pose(
+                hipX = 0.45f, hipY = 0.80f, lean = -58f,
+                thighL = 128f, shinL = 40f,
+                thighR = 132f, shinR = 44f,
+                armL = 72f, foreL = 104f,
+                armR = 76f, foreR = 108f
+            ),
+            to = Pose(
+                hipX = 0.45f, hipY = 0.80f, lean = -58f,
+                thighL = 128f, shinL = 40f,
+                thighR = 132f, shinR = 44f,
+                armL = 26f, foreL = 66f,
+                armR = 112f, foreR = 148f
+            ),
+            note = "덤벨을 잡고 갈비뼈를 좌우로 돌린다"
         )
     )
 
     private val fallback = MotionScript(from = STAND, to = STAND.copy(hipY = 0.66f, lean = 12f), note = "천천히 따라 해 보세요")
 
     fun forExercise(id: String): MotionScript = scripts[id] ?: fallback
+
+    /** 이 id에 전용 모션 스크립트가 있는지(새 운동 누락 검사용). */
+    fun has(id: String): Boolean = scripts.containsKey(id)
+
+    /** 전용 스크립트가 준비된 운동 수. */
+    val scriptedCount: Int get() = scripts.size
 }
