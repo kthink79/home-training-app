@@ -179,26 +179,28 @@ private fun RestStage(
     hint: String
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 28.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(start = 20.dp, end = 20.dp, top = 46.dp, bottom = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = character.emoji,
-            fontSize = 44.sp
+            fontSize = 34.sp
         )
         Spacer4()
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = WarnAmber
         )
         if (subtitle.isNotBlank()) {
             Spacer4()
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.9f),
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.92f),
                 textAlign = TextAlign.Center
             )
         }
@@ -221,7 +223,7 @@ private fun RestStage(
 /** RestStage 안에서 쓰는 작은 고정 간격. */
 @Composable
 private fun Spacer4() {
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(6.dp))
 }
 
 /** 준비 카운트다운·일시정지 위에 겹치는 큰 숫자. */
