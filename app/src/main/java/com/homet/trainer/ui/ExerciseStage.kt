@@ -3,7 +3,9 @@ package com.homet.trainer.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +32,7 @@ import com.homet.trainer.ui.motion.MotionGuide
 import com.homet.trainer.ui.theme.Mint
 import com.homet.trainer.ui.theme.Surface2
 import com.homet.trainer.ui.theme.TextMuted
+import com.homet.trainer.ui.theme.WarnAmber
 
 /**
  * 트레이닝·코스 화면이 함께 쓰는 운동 무대.
@@ -37,6 +40,10 @@ import com.homet.trainer.ui.theme.TextMuted
  *
  * 9:16 세로로 찍힌 영상([portraitVideo])은 가로 카드에 넣으면 인물이 작아지므로
  * 화면 높이의 45%만큼 세로 카드로 크게 보여 준다(가로 영상·모션 가이드는 기존 16:9).
+ *
+ * 휴식([resting]) 중에는 영상을 아예 화면에서 내린다. VideoView/MediaPlayer가 남아 있으면
+ * 재생 상태 바인딩이 어긋나는 순간 영상이 계속 움직이므로, 휴식에는 움직이지 않는
+ * 정적 안내 카드(캐릭터 이모지·다음 동작·호흡 안내)만 보여 준다(v0.4.3).
  */
 @Composable
 fun ExerciseStage(
@@ -51,7 +58,11 @@ fun ExerciseStage(
     modifier: Modifier = Modifier,
     aspectRatio: Float = 16f / 9f,
     portraitVideo: Boolean = false,
-    overlayText: String? = null
+    overlayText: String? = null,
+    resting: Boolean = false,
+    restTitle: String = "휴식",
+    restSubtitle: String = "",
+    restHint: String = "길게 들이마시고 천천히 내쉬어요"
 ) {
     val portraitHeight = (LocalConfiguration.current.screenHeightDp * 0.45f).dp
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -65,29 +76,39 @@ fun ExerciseStage(
                     }
                 )
                 .clip(RoundedCornerShape(24.dp))
-                .background(Brush.verticalGradient(listOf(Surface2, Color(0xFF0A1014))))
+                .background(Brush.verticalGradient(listOf(Surface2, if (resting) Color(0xFF12202A) else Color(0xFF0A1014))))
         ) {
-            when (source) {
-                is VideoSource.Custom -> LoopVideo(
-                    file = source.file,
-                    speed = speed,
-                    playing = playing,
-                    modifier = Modifier.fillMaxSize()
-                )
-
-                is VideoSource.Raw -> LoopVideo(
-                    rawResId = source.resId,
-                    speed = speed,
-                    playing = playing,
-                    modifier = Modifier.fillMaxSize()
-                )
-
-                VideoSource.Motion -> MotionGuide(
-                    exerciseId = exercise.id,
+            if (resting) {
+                RestStage(
+                    character = character,
                     accent = accent,
-                    phase = cycleFraction,
-                    modifier = Modifier.fillMaxSize()
+                    title = restTitle,
+                    subtitle = restSubtitle,
+                    hint = restHint
                 )
+            } else {
+                when (source) {
+                    is VideoSource.Custom -> LoopVideo(
+                        file = source.file,
+                        speed = speed,
+                        playing = playing,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    is VideoSource.Raw -> LoopVideo(
+                        rawResId = source.resId,
+                        speed = speed,
+                        playing = playing,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    VideoSource.Motion -> MotionGuide(
+                        exerciseId = exercise.id,
+                        accent = accent,
+                        phase = cycleFraction,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
 
             Row(
@@ -96,16 +117,21 @@ fun ExerciseStage(
             ) {
                 Pill(text = "${character.emoji} ${character.name}", color = accent, filled = true)
                 Pill(
-                    text = if (source.hasVideo) {
-                        "${ExerciseVideoRegistry.sourceLabel(source)} ${"%.2f".format(speed).trimEnd('0').trimEnd('.')}x"
-                    } else {
-                        "모션 가이드"
+                    text = when {
+                        resting -> "⏸ 영상 정지"
+                        source.hasVideo ->
+                            "${ExerciseVideoRegistry.sourceLabel(source)} ${"%.2f".format(speed).trimEnd('0').trimEnd('.')}x"
+                        else -> "모션 가이드"
                     },
-                    color = if (source.hasVideo) Mint else TextMuted
+                    color = when {
+                        resting -> WarnAmber
+                        source.hasVideo -> Mint
+                        else -> TextMuted
+                    }
                 )
             }
 
-            if (paused) {
+            if (paused && !resting) {
                 Box(
                     modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
                     contentAlignment = Alignment.Center
@@ -126,7 +152,7 @@ fun ExerciseStage(
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     textAlign = TextAlign.Center
                 )
-            } else if (source is VideoSource.Motion) {
+            } else if (!resting && source is VideoSource.Motion) {
                 Text(
                     text = exercise.formPoints.firstOrNull().orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
@@ -141,6 +167,61 @@ fun ExerciseStage(
             }
         }
     }
+}
+
+/** 휴식 중 무대 — 영상 대신 움직이지 않는 정적 안내 카드를 보여 준다. */
+@Composable
+private fun RestStage(
+    character: TrainerCharacter,
+    accent: Color,
+    title: String,
+    subtitle: String,
+    hint: String
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = character.emoji,
+            fontSize = 44.sp
+        )
+        Spacer4()
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = WarnAmber
+        )
+        if (subtitle.isNotBlank()) {
+            Spacer4()
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center
+            )
+        }
+        Spacer4()
+        Text(
+            text = "🫁 $hint",
+            style = MaterialTheme.typography.bodySmall,
+            color = accent.copy(alpha = 0.95f),
+            textAlign = TextAlign.Center
+        )
+        Spacer4()
+        Text(
+            text = "영상은 잠시 멈춰 있어요",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMuted
+        )
+    }
+}
+
+/** RestStage 안에서 쓰는 작은 고정 간격. */
+@Composable
+private fun Spacer4() {
+    Spacer(Modifier.height(8.dp))
 }
 
 /** 준비 카운트다운·일시정지 위에 겹치는 큰 숫자. */

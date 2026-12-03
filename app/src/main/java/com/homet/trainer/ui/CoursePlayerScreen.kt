@@ -174,9 +174,9 @@ fun CoursePlayerScreen(
         events.forEach { event ->
             when (event) {
                 is CourseEvent.RepCounted -> {
+                    // 횟수 카운트 구간에는 숫자만 읽는다(남은 횟수 멘트는 박자를 밀리게 한다).
                     voice.speak(VoiceCoach.koreanCount(event.count), flush = true)
                     if (metronomeOn) metronome.beep()
-                    VoiceCues.finalRepCue(event.total - event.count)?.let { voice.speak(it) }
                 }
 
                 is CourseEvent.TimeMilestone -> {
@@ -195,9 +195,8 @@ fun CoursePlayerScreen(
                     voice.speak("${event.itemIndex + 1}번째 운동, 다음 동작은 $label 입니다. ${event.sets}세트 시작합니다", flush = false)
                 }
 
-                is CourseEvent.HalfwayPoint -> voice.speak(
-                    character.voice.pick(character.voice.halfway, event.itemIndex + 1)
-                )
+                // 횟수 카운트 사이에 응원 멘트를 넣지 않는다(카운트 타이밍 유지).
+                is CourseEvent.HalfwayPoint -> Unit
 
                 is CourseEvent.SetCompleted -> voice.speak(
                     character.voice.pick(character.voice.setDone, event.set)
@@ -418,10 +417,18 @@ fun CoursePlayerScreen(
                             accent = accent,
                             source = source,
                             speed = config?.speed ?: 1f,
-                            playing = prepLeft <= 0 && !engine.paused && engine.phase != CoursePhase.FINISHED,
+                            playing = StagePlayback.isPlaying(
+                                prepLeft = prepLeft,
+                                paused = engine.paused,
+                                resting = engine.phase == CoursePhase.REST,
+                                finished = engine.phase == CoursePhase.FINISHED
+                            ),
                             cycleFraction = engine.cycleFraction,
-                            paused = engine.paused && prepLeft <= 0,
+                            paused = engine.paused && prepLeft <= 0 && engine.phase != CoursePhase.REST,
                             portraitVideo = portraitVideo,
+                            resting = engine.phase == CoursePhase.REST,
+                            restTitle = if (engine.isTransitionRest) "다음 운동 준비" else "휴식",
+                            restSubtitle = upcomingMoveLabel().let { if (it.isBlank()) "" else "다음 동작 · $it" },
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (prepLeft > 0) {

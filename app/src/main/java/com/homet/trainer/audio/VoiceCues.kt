@@ -10,6 +10,9 @@ import com.homet.trainer.data.MoveType
  * - 다음 세트 시작: "시작! 다음 동작은 스쿼트 12회입니다"
  *
  * 문구를 한곳에서 만들어 두면 단일 운동과 코스가 같은 방식으로 안내한다.
+ *
+ * 횟수 카운트 중에는 숫자만 읽는다. "세 번 남았어요" 같은 남은 횟수 멘트는 TTS 발화가
+ * 카운트 사이에 끼어들어 다음 숫자가 밀리므로 두지 않는다(v0.4.3).
  */
 object VoiceCues {
 
@@ -36,11 +39,11 @@ object VoiceCues {
     fun restEndAnnouncement(nextLabel: String): String =
         if (nextLabel.isBlank()) "시작!" else "시작! 다음 동작은 $nextLabel 입니다"
 
-    /** 마지막 남은 횟수 안내(3·2·1회). 그 밖에는 null. */
-    fun finalRepCue(remainingReps: Int): String? = when (remainingReps) {
-        3 -> "이제 세 번 남았어요"
-        2 -> "두 번"
-        1 -> "마지막 한 번!"
-        else -> null
-    }
+    /**
+     * 이 문구에 남은 횟수·개수를 세는 말이 섞였는지 확인하는 가드(테스트·회귀 방지용).
+     * 횟수 카운트 사이에 끼어들면 안 되는 문구를 가려낸다.
+     */
+    fun mentionsRemainingCount(text: String): Boolean =
+        text.contains("남았") || text.contains("남은") || text.contains("마지막 한") ||
+            text.contains("마지막 두") || text.contains("마지막 세")
 }

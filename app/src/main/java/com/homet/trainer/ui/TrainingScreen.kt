@@ -162,10 +162,10 @@ fun TrainingScreen(
         events.forEach { event ->
             when (event) {
                 is SessionEvent.RepCounted -> {
+                    // 횟수 카운트 구간에는 숫자만 읽는다. 사이에 다른 멘트를 끼우면
+                    // TTS 대기열 때문에 다음 숫자가 밀려서 카운트 타이밍이 틀어진다.
                     voice.speak(VoiceCoach.koreanCount(event.count), flush = true)
                     if (metronomeOn) metronome.beep()
-                    val remaining = event.total - event.count
-                    VoiceCues.finalRepCue(remaining)?.let { voice.speak(it) }
                 }
 
                 is SessionEvent.TimeMilestone -> {
@@ -173,8 +173,10 @@ fun TrainingScreen(
                     if (metronomeOn) metronome.beep(emphasis = true)
                 }
 
-                SessionEvent.HalfwayPoint -> voice.speak(character.voice.pick(character.voice.halfway, engine.currentSet))
-                SessionEvent.LastTwo -> voice.speak(character.voice.pick(character.voice.lastTwo, engine.currentSet))
+                // 절반·마지막 두 개 응원은 횟수 카운트 사이에 끼어들어 박자를 밀리게 하므로
+                // 음성으로 읽지 않는다(세트 완료·휴식 안내는 그대로 유지).
+                SessionEvent.HalfwayPoint -> Unit
+                SessionEvent.LastTwo -> Unit
                 is SessionEvent.SetCompleted -> voice.speak(character.voice.pick(character.voice.setDone, event.set))
                 is SessionEvent.RestStarted -> voice.speak(
                     VoiceCues.restStartAnnouncement(event.seconds, nextSetLabel)
@@ -360,10 +362,18 @@ fun TrainingScreen(
                         accent = accent,
                         source = source,
                         speed = config.speed,
-                        playing = prepLeft <= 0 && !engine.paused && engine.phase != SessionPhase.FINISHED,
+                        playing = StagePlayback.isPlaying(
+                            prepLeft = prepLeft,
+                            paused = engine.paused,
+                            resting = engine.phase == SessionPhase.REST,
+                            finished = engine.phase == SessionPhase.FINISHED
+                        ),
                         cycleFraction = engine.cycleFraction,
-                        paused = engine.paused && prepLeft <= 0,
+                        paused = engine.paused && prepLeft <= 0 && engine.phase != SessionPhase.REST,
                         portraitVideo = portraitVideo,
+                        resting = engine.phase == SessionPhase.REST,
+                        restTitle = "휴식",
+                        restSubtitle = if (nextSetLabel.isBlank()) "" else "다음 동작 · $nextSetLabel",
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (prepLeft > 0) {
