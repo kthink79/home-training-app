@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -137,6 +138,8 @@ fun TrainingScreen(
     val danceSteps = remember(exercise.id) { DanceSteps.forExercise(exercise.id) }
     var stepId by rememberSaveable(exercise.id) { mutableStateOf<String?>(null) }
     val selectedStep: DanceStep? = danceSteps.firstOrNull { it.id == stepId }
+    // 스텝 칩은 접어 두고, 펼쳤을 때만 카운터 아래에 붙는다(한눈 조작 우선).
+    var showSteps by rememberSaveable(exercise.id) { mutableStateOf(false) }
 
     // 손을 쓰지 않고도 이어서 할 수 있게 다음 세트 안내 문구를 미리 만들어 둔다.
     val nextSetLabel = VoiceCues.moveLabel(exercise.name, config.moveType, config.reps, config.seconds)
@@ -392,46 +395,9 @@ fun TrainingScreen(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "${engine.currentSet} / ${config.sets} 세트",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        text = SessionConfig.speedLabel(config.speed),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
-                    )
-                }
-
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { engine.totalProgress },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                    color = accent,
-                    trackColor = Surface2
-                )
-
-                if (danceSteps.isNotEmpty()) {
-                    Spacer(Modifier.height(14.dp))
-                    DanceStepPractice(
-                        steps = danceSteps,
-                        selected = selectedStep,
-                        speed = config.speed,
-                        accent = accent,
-                        onSelect = { step ->
-                            stepId = step?.id
-                            if (step != null) voice.speak("${step.name} 스텝만 연습합니다", flush = true)
-                        }
-                    )
-                }
-
-                Spacer(Modifier.height(20.dp))
-
+                // 카운터는 무대 바로 아래에 둔다 — 스텝 칩을 펼쳐도 숫자가 화면에서 밀리지 않는다.
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     if (engine.phase == SessionPhase.REST) {
                         RestPanel(
@@ -452,19 +418,58 @@ fun TrainingScreen(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(10.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${engine.currentSet} / ${config.sets} 세트",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = SessionConfig.speedLabel(config.speed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted
+                    )
+                }
+
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { engine.totalProgress },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                    color = accent,
+                    trackColor = Surface2
+                )
+
+                if (danceSteps.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    DanceStepPractice(
+                        steps = danceSteps,
+                        selected = selectedStep,
+                        speed = config.speed,
+                        accent = accent,
+                        expanded = showSteps,
+                        onToggle = { showSteps = !showSteps },
+                        onSelect = { step ->
+                            stepId = step?.id
+                            if (step != null) voice.speak("${step.name} 스텝만 연습합니다", flush = true)
+                        }
+                    )
+                }
+
+                Spacer(Modifier.height(10.dp))
+                TipCard(exercise = exercise, step = selectedStep)
+                Spacer(Modifier.height(12.dp))
             }
 
-            TipCard(exercise = exercise, step = selectedStep)
-
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
 
             TrainingControls(
                 paused = engine.paused,
                 accent = accent,
                 onTogglePause = { engine.togglePause() },
-                onNextSet = { speak(engine.skipToNextSet()) },
-                onQuit = { showQuitDialog = true }
+                onNextSet = { speak(engine.skipToNextSet()) }
             )
 
             Spacer(Modifier.height(12.dp))
@@ -605,11 +610,16 @@ private fun DanceStepPractice(
     selected: DanceStep?,
     speed: Float,
     accent: Color,
+    expanded: Boolean,
+    onToggle: () -> Unit,
     onSelect: (DanceStep?) -> Unit
 ) {
     Surface(color = Surface1, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = "💃 기본 동작 연습",
                     style = MaterialTheme.typography.titleSmall,
@@ -617,10 +627,19 @@ private fun DanceStepPractice(
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    text = "${SessionConfig.speedLabel(speed)} 반복",
+                    text = if (expanded) "접기 ▴" else "${steps.size}단계 ▾",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = accent
+                )
+            }
+            if (!expanded) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = if (selected != null) "${selected.name} 스텝만 반복 중" else "스텝을 골라 그 동작만 반복하며 익혀요",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMuted
                 )
+                return@Column
             }
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -656,7 +675,7 @@ private fun DanceStepPractice(
                 )
             } else {
                 Text(
-                    text = "스텝을 고르면 그 동작만 계속 반복하며 박자와 자세를 익혀요",
+                    text = "${SessionConfig.speedLabel(speed)} 속도로 계속 반복해요",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMuted
                 )
@@ -751,13 +770,12 @@ private fun TrainingControls(
     paused: Boolean,
     accent: Color,
     onTogglePause: () -> Unit,
-    onNextSet: () -> Unit,
-    onQuit: () -> Unit
+    onNextSet: () -> Unit
 ) {
     Column {
         Button(
             onClick = onTogglePause,
-            modifier = Modifier.fillMaxWidth().height(64.dp),
+            modifier = Modifier.fillMaxWidth().height(62.dp),
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF06231C))
         ) {
@@ -767,24 +785,14 @@ private fun TrainingControls(
                 fontWeight = FontWeight.Bold
             )
         }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(
-                onClick = onNextSet,
-                modifier = Modifier.weight(1f).height(54.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Surface1, contentColor = MaterialTheme.colorScheme.onSurface)
-            ) {
-                Text("다음 세트", style = MaterialTheme.typography.titleSmall)
-            }
-            Button(
-                onClick = onQuit,
-                modifier = Modifier.weight(1f).height(54.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Surface1, contentColor = TextMuted)
-            ) {
-                Text("종료", style = MaterialTheme.typography.titleSmall)
-            }
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = onNextSet,
+            modifier = Modifier.fillMaxWidth().height(50.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Surface1, contentColor = MaterialTheme.colorScheme.onSurface)
+        ) {
+            Text("다음 세트로 넘어가기", style = MaterialTheme.typography.titleSmall)
         }
     }
 }

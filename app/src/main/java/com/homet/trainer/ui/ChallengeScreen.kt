@@ -59,7 +59,8 @@ fun ChallengeScreen(
     store: ChallengeStore,
     refreshKey: Int,
     contentPadding: PaddingValues,
-    onStart: (Challenge) -> Unit
+    onStart: (Challenge) -> Unit,
+    onOpenSettings: (() -> Unit)? = null
 ) {
     val records = remember(refreshKey) { store.records().associateBy { it.challengeId } }
     val today = remember(refreshKey) { ChallengeStats.today() }
@@ -76,35 +77,11 @@ fun ChallengeScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Column(modifier = Modifier.padding(top = 8.dp)) {
-                Text(
-                    text = "30일 챌린지",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "목적을 하나 고르고, 하루 한 번만 끝내면 출석 도장이 쌓여요",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextMuted
-                )
-            }
-        }
-
-        item {
-            Surface(color = Surface2, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text("이렇게 진행돼요", style = MaterialTheme.typography.titleSmall, color = Mint)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "• 챌린지를 시작하면 오늘이 1일차로 잡혀요.\n" +
-                            "• 그날 코스를 끝까지 마치면 도장이 하나 찍혀요(하루 한 번).\n" +
-                            "• 화면을 꺼도 타이머가 이어지고, 중간에 끊기면 '이어하기'로 다시 시작할 수 있어요.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
-                    )
-                }
-            }
+            TabHeader(
+                title = "30일 챌린지",
+                subtitle = "하루 한 번 코스를 끝내면 출석 도장이 쌓여요",
+                onOpenSettings = onOpenSettings
+            )
         }
 
         items(ChallengeCatalog.all, key = { it.id }) { challenge ->

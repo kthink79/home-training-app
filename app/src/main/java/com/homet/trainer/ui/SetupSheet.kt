@@ -127,26 +127,23 @@ fun SetupSheet(
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text("자세 포인트", style = MaterialTheme.typography.titleSmall, color = Mint)
                     Spacer(Modifier.height(6.dp))
-                    exercise.formPoints.take(3).forEach { point ->
-                        Text(
-                            text = "• $point",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 2.dp)
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "• " + (exercise.formPoints.firstOrNull() ?: "천천히, 자세를 유지하며 따라 해 보세요"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = "🫁 " + exercise.breathingTip.ifBlank { "숨을 참지 말고 편하게 호흡하세요" },
                         style = MaterialTheme.typography.bodySmall,
                         color = Mint
                     )
-                    if (!exercise.lowBackNote.isNullOrBlank()) {
-                        Spacer(Modifier.height(4.dp))
+                    if (exercise.formPoints.size > 1) {
+                        Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "🩺 " + exercise.lowBackNote,
+                            text = "자세 포인트 ${exercise.formPoints.size}개 · 운동 중 화면에서 다시 볼 수 있어요",
                             style = MaterialTheme.typography.bodySmall,
-                            color = WarnAmber
+                            color = TextMuted
                         )
                     }
                 }
@@ -167,22 +164,12 @@ fun SetupSheet(
             if (danceSteps.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 Surface(color = Mint.copy(alpha = 0.10f), shape = RoundedCornerShape(18.dp)) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "💃 기본 동작 ${danceSteps.size}단계 · 트레이닝 화면에서 스텝별 반복 연습",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = Mint
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        danceSteps.forEachIndexed { index, step ->
-                            Text(
-                                text = "${index + 1}. ${step.name} — ${step.rhythm}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = 2.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        text = "💃 기본 동작 ${danceSteps.size}단계 · 시작 후 화면에서 스텝별로 반복 연습",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Mint,
+                        modifier = Modifier.padding(14.dp)
+                    )
                 }
             }
 

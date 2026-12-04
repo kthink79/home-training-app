@@ -464,8 +464,7 @@ fun CoursePlayerScreen(
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Pill(text = exercise.targets, color = TextMuted)
-                        Pill(text = exercise.defaultGoalLabel.let { "목표 $it" }, color = Mint)
-                        if (item?.exercise?.lowBackFriendly == true) Pill(text = "🩺 허리 부담 적음", color = WarnAmber)
+                        Pill(text = "목표 ${exercise.defaultGoalLabel}", color = Mint)
                         if (exercise.isDumbbell) Pill(text = "🏋️ 아령", color = accent)
                     }
 
@@ -502,7 +501,7 @@ fun CoursePlayerScreen(
 
                 Button(
                     onClick = { engine.togglePause() },
-                    modifier = Modifier.fillMaxWidth().height(60.dp),
+                    modifier = Modifier.fillMaxWidth().height(62.dp),
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF06231C))
                 ) {
@@ -512,24 +511,14 @@ fun CoursePlayerScreen(
                         fontWeight = FontWeight.Bold
                     )
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = { speak(engine.skipToNextSet()) },
-                        modifier = Modifier.weight(1f).height(54.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Surface1, contentColor = MaterialTheme.colorScheme.onSurface)
-                    ) {
-                        Text("다음", style = MaterialTheme.typography.titleSmall)
-                    }
-                    Button(
-                        onClick = { showQuitDialog = true },
-                        modifier = Modifier.weight(1f).height(54.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Surface1, contentColor = TextMuted)
-                    ) {
-                        Text("종료", style = MaterialTheme.typography.titleSmall)
-                    }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { speak(engine.skipToNextSet()) },
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Surface1, contentColor = MaterialTheme.colorScheme.onSurface)
+                ) {
+                    Text("다음 동작으로 넘어가기", style = MaterialTheme.typography.titleSmall)
                 }
                 Spacer(Modifier.height(12.dp))
             }

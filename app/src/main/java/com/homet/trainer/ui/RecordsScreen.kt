@@ -51,7 +51,8 @@ import java.time.YearMonth
 fun RecordsScreen(
     records: WorkoutRecords,
     refreshKey: Int,
-    contentPadding: PaddingValues
+    contentPadding: PaddingValues,
+    onOpenSettings: (() -> Unit)? = null
 ) {
     val today = LocalDate.now()
     var shownMonth by remember { mutableStateOf(YearMonth.from(today)) }
@@ -77,15 +78,11 @@ fun RecordsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Column(modifier = Modifier.padding(top = 8.dp)) {
-                Text("기록", style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "출석 캘린더와 부위별 밸런스, 예상 칼로리",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextMuted
-                )
-            }
+            TabHeader(
+                title = "기록",
+                subtitle = "출석 캘린더 · 부위 밸런스 · 예상 칼로리",
+                onOpenSettings = onOpenSettings
+            )
         }
 
         item {

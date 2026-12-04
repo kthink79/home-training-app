@@ -11,7 +11,7 @@ import com.homet.trainer.session.SessionSnapshot
 
 /** 화면 이동 상태. */
 sealed interface Screen {
-    /** 홈·루틴·챌린지·기록 탭을 담는 첫 화면. */
+    /** 운동·루틴·챌린지·기록 탭을 담는 첫 화면. */
     data object Home : Screen
 
     data class Workout(
@@ -40,9 +40,9 @@ sealed interface Screen {
     data object VideoManager : Screen
 }
 
-/** 첫 화면의 하단 탭. */
+/** 첫 화면의 하단 탭 — 운동 / 루틴 · 챌린지 · 기록 네 축. */
 enum class HomeTab(val label: String, val emoji: String) {
-    HOME("홈", "🏠"),
+    HOME("운동", "🏋️"),
     ROUTINES("루틴", "📋"),
     CHALLENGES("챌린지", "🏅"),
     RECORDS("기록", "📅")

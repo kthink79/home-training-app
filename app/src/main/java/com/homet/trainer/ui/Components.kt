@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.homet.trainer.ui.theme.Mint
+import com.homet.trainer.ui.theme.Surface1
 import com.homet.trainer.ui.theme.Surface2
 import com.homet.trainer.ui.theme.TextMuted
 
@@ -238,4 +240,47 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
     )
+}
+
+/**
+ * 각 탭 위쪽의 큰 제목 + 한 줄 설명 + 오른쪽 설정 버튼.
+ * 네 탭이 같은 위치·같은 크기의 설정 입구를 갖도록 한 곳에서 그린다.
+ */
+@Composable
+fun TabHeader(
+    title: String,
+    subtitle: String,
+    onOpenSettings: (() -> Unit)? = null
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextMuted
+            )
+        }
+        if (onOpenSettings != null) {
+            Spacer(Modifier.width(12.dp))
+            Surface(
+                onClick = onOpenSettings,
+                shape = CircleShape,
+                color = Surface1,
+                modifier = Modifier.size(52.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text("⚙️", fontSize = 23.sp)
+                }
+            }
+        }
+    }
 }

@@ -159,10 +159,8 @@ fun HomeTrainerApp() {
                     resumeStore.clear()
                     refreshKey++
                 },
-                onOpenChallenges = { tabName = HomeTab.CHALLENGES.name },
                 onPickExercise = { setupExercise = it },
                 onOpenSettings = { showSettings = true },
-                onOpenVideoManager = { screen = Screen.VideoManager },
                 onStartRoutine = { startRoutine = it },
                 onCreateRoutine = { creatingRoutine = true },
                 onEditRoutine = { editingRoutine = it },
@@ -340,10 +338,8 @@ private fun HomeTabs(
     resume: ResumeState?,
     onResume: () -> Unit,
     onDiscardResume: () -> Unit,
-    onOpenChallenges: () -> Unit,
     onPickExercise: (Exercise) -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenVideoManager: () -> Unit,
     onStartRoutine: (Routine) -> Unit,
     onCreateRoutine: () -> Unit,
     onEditRoutine: (Routine) -> Unit,
@@ -382,10 +378,8 @@ private fun HomeTabs(
                 resume = resume,
                 onResume = onResume,
                 onDiscardResume = onDiscardResume,
-                onOpenChallenges = onOpenChallenges,
                 onPickExercise = onPickExercise,
-                onOpenSettings = onOpenSettings,
-                onOpenVideoManager = onOpenVideoManager
+                onOpenSettings = onOpenSettings
             )
 
             HomeTab.ROUTINES -> RoutineScreen(
@@ -395,20 +389,23 @@ private fun HomeTabs(
                 onStart = onStartRoutine,
                 onCreate = onCreateRoutine,
                 onEdit = onEditRoutine,
-                onDelete = onDeleteRoutine
+                onDelete = onDeleteRoutine,
+                onOpenSettings = onOpenSettings
             )
 
             HomeTab.CHALLENGES -> ChallengeScreen(
                 store = challenges,
                 refreshKey = refreshKey,
                 contentPadding = padding,
-                onStart = onStartChallenge
+                onStart = onStartChallenge,
+                onOpenSettings = onOpenSettings
             )
 
             HomeTab.RECORDS -> RecordsScreen(
                 records = records,
                 refreshKey = refreshKey,
-                contentPadding = padding
+                contentPadding = padding,
+                onOpenSettings = onOpenSettings
             )
         }
     }

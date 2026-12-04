@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.homet.trainer.data.Exercise
@@ -71,7 +72,8 @@ fun RoutineScreen(
     onStart: (Routine) -> Unit,
     onCreate: () -> Unit,
     onEdit: (Routine) -> Unit,
-    onDelete: (Routine) -> Unit
+    onDelete: (Routine) -> Unit,
+    onOpenSettings: (() -> Unit)? = null
 ) {
     val routines = remember(refreshKey) { store.all() }
     val presets = routines.filter { it.preset }
@@ -89,35 +91,21 @@ fun RoutineScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("루틴", style = MaterialTheme.typography.headlineLarge)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "운동을 이어서 하는 연속 코스",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted
-                    )
-                }
-                Surface(onClick = onCreate, shape = RoundedCornerShape(50), color = Mint) {
-                    Text(
-                        text = "+ 만들기",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFF06231C),
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                    )
-                }
-            }
+            TabHeader(
+                title = "루틴",
+                subtitle = "추천 코스로 바로 시작하거나, 나만의 루틴을 만들어요",
+                onOpenSettings = onOpenSettings
+            )
         }
 
         item {
-            Surface(color = Surface2, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = "운동 A → 세트 휴식 → 다음 운동 … 끊김 없이 이어지고, 끝나면 완료 운동 수·총 세트·총 횟수·운동 시간·예상 칼로리를 정리해 드려요.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted,
-                    modifier = Modifier.padding(14.dp)
-                )
+            Button(
+                onClick = onCreate,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Color(0xFF06231C))
+            ) {
+                Text("+ 나만의 루틴 만들기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -139,18 +127,10 @@ fun RoutineScreen(
                         Text("아직 만든 루틴이 없어요", style = MaterialTheme.typography.titleSmall)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "운동 목록·세트 수·횟수·휴식을 조합해 나만의 코스를 만들어 보세요.",
+                            text = "운동·세트 수·횟수·휴식을 조합해 나만의 코스를 만들어 보세요.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextMuted
                         )
-                        Spacer(Modifier.height(12.dp))
-                        Button(
-                            onClick = onCreate,
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Color(0xFF06231C))
-                        ) {
-                            Text("나만의 루틴 만들기", style = MaterialTheme.typography.titleSmall)
-                        }
                     }
                 }
             }
@@ -226,7 +206,9 @@ private fun RoutineCard(
             Text(
                 text = routine.items.mapNotNull { it.exercise?.name }.joinToString(" → "),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
 
             Spacer(Modifier.height(12.dp))
