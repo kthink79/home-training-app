@@ -29,6 +29,7 @@ import com.homet.trainer.data.ExerciseVideoRegistry
 import com.homet.trainer.data.TrainerCharacter
 import com.homet.trainer.data.VideoSource
 import com.homet.trainer.ui.motion.MotionGuide
+import com.homet.trainer.ui.motion.MotionScript
 import com.homet.trainer.ui.theme.Mint
 import com.homet.trainer.ui.theme.Surface2
 import com.homet.trainer.ui.theme.TextMuted
@@ -44,6 +45,9 @@ import com.homet.trainer.ui.theme.WarnAmber
  * 휴식([resting]) 중에는 영상을 아예 화면에서 내린다. VideoView/MediaPlayer가 남아 있으면
  * 재생 상태 바인딩이 어긋나는 순간 영상이 계속 움직이므로, 휴식에는 움직이지 않는
  * 정적 안내 카드(캐릭터 이모지·다음 동작·호흡 안내)만 보여 준다(v0.4.3).
+ *
+ * 댄스 기본 동작을 고른 분할 연습([motionScript])에서는 영상 대신 그 스텝의 모션 가이드를
+ * 반복 재생한다(영상은 화면에서 내려간다).
  */
 @Composable
 fun ExerciseStage(
@@ -62,7 +66,9 @@ fun ExerciseStage(
     resting: Boolean = false,
     restTitle: String = "휴식",
     restSubtitle: String = "",
-    restHint: String = "길게 들이마시고 천천히 내쉬어요"
+    restHint: String = "길게 들이마시고 천천히 내쉬어요",
+    motionScript: MotionScript? = null,
+    motionCaption: String? = null
 ) {
     val portraitHeight = (LocalConfiguration.current.screenHeightDp * 0.45f).dp
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -87,27 +93,38 @@ fun ExerciseStage(
                     hint = restHint
                 )
             } else {
-                when (source) {
-                    is VideoSource.Custom -> LoopVideo(
-                        file = source.file,
-                        speed = speed,
-                        playing = playing,
-                        modifier = Modifier.fillMaxSize()
-                    )
-
-                    is VideoSource.Raw -> LoopVideo(
-                        rawResId = source.resId,
-                        speed = speed,
-                        playing = playing,
-                        modifier = Modifier.fillMaxSize()
-                    )
-
-                    VideoSource.Motion -> MotionGuide(
+                if (motionScript != null) {
+                    // 댄스 기본 동작 분할 연습 — 고른 스텝만 계속 반복한다.
+                    MotionGuide(
                         exerciseId = exercise.id,
                         accent = accent,
                         phase = cycleFraction,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        scriptOverride = motionScript
                     )
+                } else {
+                    when (source) {
+                        is VideoSource.Custom -> LoopVideo(
+                            file = source.file,
+                            speed = speed,
+                            playing = playing,
+                            modifier = Modifier.fillMaxSize()
+                        )
+
+                        is VideoSource.Raw -> LoopVideo(
+                            rawResId = source.resId,
+                            speed = speed,
+                            playing = playing,
+                            modifier = Modifier.fillMaxSize()
+                        )
+
+                        VideoSource.Motion -> MotionGuide(
+                            exerciseId = exercise.id,
+                            accent = accent,
+                            phase = cycleFraction,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
 
@@ -119,12 +136,14 @@ fun ExerciseStage(
                 Pill(
                     text = when {
                         resting -> "⏸ 영상 정지"
+                        motionScript != null -> "🧩 스텝 연습"
                         source.hasVideo ->
                             "${ExerciseVideoRegistry.sourceLabel(source)} ${"%.2f".format(speed).trimEnd('0').trimEnd('.')}x"
                         else -> "모션 가이드"
                     },
                     color = when {
                         resting -> WarnAmber
+                        motionScript != null -> Mint
                         source.hasVideo -> Mint
                         else -> TextMuted
                     }
@@ -152,9 +171,10 @@ fun ExerciseStage(
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     textAlign = TextAlign.Center
                 )
-            } else if (!resting && source is VideoSource.Motion) {
+            } else if (!resting && (motionScript != null || source is VideoSource.Motion)) {
                 Text(
-                    text = exercise.formPoints.firstOrNull().orEmpty(),
+                    text = motionCaption?.takeIf { it.isNotBlank() }
+                        ?: exercise.formPoints.firstOrNull().orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.85f),
                     modifier = Modifier

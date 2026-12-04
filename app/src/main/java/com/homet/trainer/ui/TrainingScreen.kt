@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,6 +75,8 @@ import com.homet.trainer.timer.WorkoutNotificationInfo
 import com.homet.trainer.timer.WorkoutTimerCommand
 import com.homet.trainer.timer.WorkoutTimerHub
 import com.homet.trainer.timer.WorkoutTimerService
+import com.homet.trainer.ui.motion.DanceStep
+import com.homet.trainer.ui.motion.DanceSteps
 import com.homet.trainer.ui.theme.Mint
 import com.homet.trainer.ui.theme.Surface1
 import com.homet.trainer.ui.theme.Surface2
@@ -128,6 +132,11 @@ fun TrainingScreen(
     var elapsedTotal by remember { mutableLongStateOf(resumeElapsedMillis) }
     var result by remember { mutableStateOf<TrainingResult?>(null) }
     var showQuitDialog by remember { mutableStateOf(false) }
+
+    // 댄스 기본 동작 분할 연습 — null이면 '전체' 동작.
+    val danceSteps = remember(exercise.id) { DanceSteps.forExercise(exercise.id) }
+    var stepId by rememberSaveable(exercise.id) { mutableStateOf<String?>(null) }
+    val selectedStep: DanceStep? = danceSteps.firstOrNull { it.id == stepId }
 
     // 손을 쓰지 않고도 이어서 할 수 있게 다음 세트 안내 문구를 미리 만들어 둔다.
     val nextSetLabel = VoiceCues.moveLabel(exercise.name, config.moveType, config.reps, config.seconds)
@@ -374,6 +383,8 @@ fun TrainingScreen(
                         resting = engine.phase == SessionPhase.REST,
                         restTitle = "휴식",
                         restSubtitle = if (nextSetLabel.isBlank()) "" else "다음 동작 · $nextSetLabel",
+                        motionScript = selectedStep?.script,
+                        motionCaption = selectedStep?.rhythm,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (prepLeft > 0) {
@@ -405,6 +416,20 @@ fun TrainingScreen(
                     trackColor = Surface2
                 )
 
+                if (danceSteps.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    DanceStepPractice(
+                        steps = danceSteps,
+                        selected = selectedStep,
+                        speed = config.speed,
+                        accent = accent,
+                        onSelect = { step ->
+                            stepId = step?.id
+                            if (step != null) voice.speak("${step.name} 스텝만 연습합니다", flush = true)
+                        }
+                    )
+                }
+
                 Spacer(Modifier.height(20.dp))
 
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -430,7 +455,7 @@ fun TrainingScreen(
                 Spacer(Modifier.height(16.dp))
             }
 
-            TipCard(exercise = exercise)
+            TipCard(exercise = exercise, step = selectedStep)
 
             Spacer(Modifier.height(14.dp))
 
@@ -528,16 +553,30 @@ private fun RoundIconButton(
     }
 }
 
-/** 자세 팁 + 호흡법 한 줄 가이드. */
+/** 자세 팁 + 호흡법 한 줄 가이드. 댄스 스텝을 골랐으면 그 스텝의 박자·자세 팁을 보여 준다. */
 @Composable
-fun TipCard(exercise: Exercise, modifier: Modifier = Modifier) {
+fun TipCard(exercise: Exercise, modifier: Modifier = Modifier, step: DanceStep? = null) {
     Surface(color = Surface1, shape = RoundedCornerShape(18.dp), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(
-                text = "• " + (exercise.formPoints.firstOrNull() ?: "천천히, 자세를 유지하며 따라 해 보세요"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (step != null) {
+                Text(
+                    text = "🥁 ${step.name} · ${step.rhythm}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Mint
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "• ${step.tip}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Text(
+                    text = "• " + (exercise.formPoints.firstOrNull() ?: "천천히, 자세를 유지하며 따라 해 보세요"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Spacer(Modifier.height(6.dp))
             Text(
                 text = "🫁 " + exercise.breathingTip.ifBlank { "숨을 참지 말고 편하게 호흡하세요" },
@@ -553,6 +592,92 @@ fun TipCard(exercise: Exercise, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+}
+
+/**
+ * 댄스 기본 동작 분할 연습 칩 줄('전체' + 스텝별).
+ * 스텝을 고르면 무대가 그 스텝의 모션 가이드로 바뀌고, 고른 속도(0.75x / 1.0x / 1.25x)로 계속 반복한다.
+ */
+@Composable
+private fun DanceStepPractice(
+    steps: List<DanceStep>,
+    selected: DanceStep?,
+    speed: Float,
+    accent: Color,
+    onSelect: (DanceStep?) -> Unit
+) {
+    Surface(color = Surface1, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "💃 기본 동작 연습",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = "${SessionConfig.speedLabel(speed)} 반복",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    StepChip(
+                        label = "전체 동작",
+                        selected = selected == null,
+                        accent = accent,
+                        onClick = { onSelect(null) }
+                    )
+                }
+                items(steps, key = { it.id }) { step ->
+                    StepChip(
+                        label = step.name,
+                        selected = selected?.id == step.id,
+                        accent = accent,
+                        onClick = { onSelect(step) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            if (selected != null) {
+                Text(
+                    text = "🥁 ${selected.rhythm}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = accent
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "• ${selected.tip}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Text(
+                    text = "스텝을 고르면 그 동작만 계속 반복하며 박자와 자세를 익혀요",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepChip(label: String, selected: Boolean, accent: Color, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = if (selected) accent else Surface2
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) Color(0xFF06231C) else TextMuted,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+        )
     }
 }
 

@@ -52,7 +52,7 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
-     * v0.4.4: 민트 4종 · 루나 1종 · 테오 4종 · 루미나 4종.
+     * v0.4.5: 민트 4종 · 루나 1종 · 테오 4종 · 루미나 5종(셔플 댄스 추가).
      */
     val shippedNames: Set<String> = setOf(
         "mint_squat",
@@ -67,7 +67,8 @@ object ExerciseVideoRegistry {
         "lumina_squat",
         "lumina_lunge",
         "lumina_glute_bridge",
-        "lumina_calf_raise"
+        "lumina_calf_raise",
+        "lumina_shuffle_dance"
     )
 
     /**
@@ -86,7 +87,8 @@ object ExerciseVideoRegistry {
         "lumina_squat",
         "lumina_lunge",
         "lumina_glute_bridge",
-        "lumina_calf_raise"
+        "lumina_calf_raise",
+        "lumina_shuffle_dance"
     )
 
     /** 리소스 id가 세로 영상인지(화면 레이아웃 선택용). */
@@ -111,6 +113,13 @@ object ExerciseVideoRegistry {
     /** 카드 배지에 쓸 "이 캐릭터로 영상 재생 가능" 여부(빌드에 들어 있는 영상 기준). */
     fun hasShippedVideo(characterId: String, exerciseId: String): Boolean =
         resolve(characterId, exerciseId, shippedNames) != null
+
+    /**
+     * 이 종목 영상이 들어 있는 첫 캐릭터 id(설정 시트 기본 캐릭터 선택용).
+     * 예: 셔플 댄스 → 루미나. 영상이 있는 캐릭터가 없으면 null.
+     */
+    fun defaultCharacterFor(exerciseId: String): String? =
+        TrainerCharacters.all.firstOrNull { hasShippedVideo(it.id, exerciseId) }?.id
 
     /** 사용자 영상까지 포함해 실제 재생할 출처를 고른다. */
     fun resolveSource(

@@ -64,19 +64,23 @@ class WorkoutStatsTest {
     }
 
     @Test
-    fun `부위별 밸런스는 아령을 따로 센다`() {
+    fun `부위별 밸런스는 아령과 댄스를 따로 센다`() {
         val sets = mapOf(
             d(26) to mapOf("squat" to 3, "plank" to 2),
-            d(27) to mapOf("dumbbell_curl" to 4, "dumbbell_squat" to 2, "burpee" to 1)
+            d(27) to mapOf("dumbbell_curl" to 4, "dumbbell_squat" to 2, "burpee" to 1, "shuffle_dance" to 2)
         )
         val balance = WorkoutStats.balance(sets, today, days = 30)
-        assertEquals(listOf("하체", "상체", "코어", "전신·유산소", "아령"), balance.keys.toList())
+        assertEquals(
+            listOf("하체", "상체", "코어", "전신·유산소", "댄스", "아령"),
+            balance.keys.toList()
+        )
         assertEquals(3, balance["하체"])
         assertEquals(0, balance["상체"])
         assertEquals(2, balance["코어"])
         assertEquals(1, balance["전신·유산소"])
+        assertEquals(2, balance["댄스"])
         assertEquals(6, balance["아령"])
-        assertEquals(12, WorkoutStats.balanceTotal(balance))
+        assertEquals(14, WorkoutStats.balanceTotal(balance))
     }
 
     @Test

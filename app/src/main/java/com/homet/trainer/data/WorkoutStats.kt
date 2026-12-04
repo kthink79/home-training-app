@@ -67,7 +67,7 @@ object WorkoutStats {
     }
 
     /** 부위 밸런스 분류(아령은 별도 항목으로 센다). */
-    val BALANCE_LABELS: List<String> = listOf("하체", "상체", "코어", "전신·유산소", "아령")
+    val BALANCE_LABELS: List<String> = listOf("하체", "상체", "코어", "전신·유산소", "댄스", "아령")
 
     /**
      * 최근 N일 부위별 세트 합계.

@@ -332,7 +332,7 @@ private fun HomeHeader(onOpenSettings: () -> Unit) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "맨몸 14종 + 아령 5종, 집에서 매일 조금씩",
+                text = "맨몸 ${ExerciseCatalog.byEquipment(Equipment.BODYWEIGHT).size}종 + 아령 ${ExerciseCatalog.dumbbells.size}종 + 댄스 4종",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextMuted
             )

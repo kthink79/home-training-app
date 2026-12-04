@@ -1,7 +1,7 @@
 package com.homet.trainer.ui.motion
 
 /**
- * 30종 운동의 모션 가이드 반복 동작.
+ * 34종 운동의 모션 가이드 반복 동작(댄스 4종 포함).
  * 영상이 아직 없는 종목은 이 A↔B 자세를 캐릭터 색으로 부드럽게 오가며 보여 준다.
  * (영상이 추가되면 그 종목은 자동으로 영상 재생으로 바뀐다.)
  */
@@ -479,6 +479,75 @@ object ExerciseMotions {
                 armR = 112f, foreR = 148f
             ),
             note = "덤벨을 잡고 갈비뼈를 좌우로 돌린다"
+        ),
+        // ---------------- 댄스 4종 (v0.4.5) ----------------
+        "shuffle_dance" to MotionScript(
+            from = Pose(
+                hipY = 0.58f, lean = 6f,
+                thighL = 72f, shinL = -18f,
+                thighR = -34f, shinR = -26f,
+                armL = -64f, foreL = 36f,
+                armR = 68f, foreR = 104f
+            ),
+            to = Pose(
+                hipY = 0.58f, lean = 6f,
+                thighL = -34f, shinL = -26f,
+                thighR = 72f, shinR = -18f,
+                armL = 68f, foreL = 104f,
+                armR = -64f, foreR = 36f
+            ),
+            note = "한 발은 앞으로 들고 반대 발은 뒤로 밀며 번갈아 튄다"
+        ),
+        "rhythm_step_touch" to MotionScript(
+            from = Pose(
+                hipX = 0.47f, hipY = 0.58f, lean = 2f,
+                thighL = -6f, shinL = 4f,
+                thighR = 6f, shinR = -4f,
+                armL = -34f, foreL = -44f,
+                armR = 34f, foreR = 44f
+            ),
+            to = Pose(
+                hipX = 0.54f, hipY = 0.585f, lean = 2f,
+                thighL = -26f, shinL = 8f,
+                thighR = 26f, shinR = -6f,
+                armL = -88f, foreL = -92f,
+                armR = 88f, foreR = 92f
+            ),
+            note = "옆으로 내딛고 발을 터치하며 골반을 흔든다"
+        ),
+        "grapevine_step" to MotionScript(
+            from = Pose(
+                hipX = 0.48f, hipY = 0.58f, lean = 2f,
+                thighL = 22f, shinL = -4f,
+                thighR = -14f, shinR = -8f,
+                armL = -70f, foreL = -30f,
+                armR = 60f, foreR = 20f
+            ),
+            to = Pose(
+                hipX = 0.52f, hipY = 0.58f, lean = 2f,
+                thighL = -18f, shinL = -6f,
+                thighR = 18f, shinR = -6f,
+                armL = -40f, foreL = -100f,
+                armR = 90f, foreR = 40f
+            ),
+            note = "옆으로 내딛고 반대 발을 앞뒤로 교차해 붙인다"
+        ),
+        "bounce_cardio_dance" to MotionScript(
+            from = Pose(
+                hipY = 0.64f, lean = 8f,
+                thighL = 34f, shinL = -30f,
+                thighR = 38f, shinR = -34f,
+                armL = 36f, foreL = 96f,
+                armR = 42f, foreR = 102f
+            ),
+            to = Pose(
+                hipY = 0.56f, lean = 0f, lift = -0.02f,
+                thighL = -5f, shinL = 3f,
+                thighR = 5f, shinR = -3f,
+                armL = -152f, foreL = -158f,
+                armR = 152f, foreR = 158f
+            ),
+            note = "무릎을 굽혔다 페며 팔을 머리 위까지 올린다"
         )
     )
 

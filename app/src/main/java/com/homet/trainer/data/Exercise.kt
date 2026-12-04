@@ -5,7 +5,8 @@ enum class MuscleGroup(val label: String, val emoji: String) {
     LOWER("하체", "🦵"),
     UPPER("상체", "💪"),
     CORE("코어", "🧘"),
-    FULL_BODY("전신·유산소", "🔥")
+    FULL_BODY("전신·유산소", "🔥"),
+    DANCE("댄스", "💃")
 }
 
 /** 운동에 쓰는 장비. 홈 화면의 장비 필터와 대응한다. */
@@ -61,8 +62,10 @@ data class Exercise(
 }
 
 /**
- * 홈트 운동 30종.
- * 맨몸 23종(하체 7 · 상체 5 · 코어 7 · 전신·유산소 4) + 아령 7종(하체 2 · 상체 4 · 코어 1).
+ * 홈트 운동 34종.
+ * 맨몸 27종(하체 7 · 상체 5 · 코어 7 · 전신·유산소 4 · 댄스 4) + 아령 7종(하체 2 · 상체 4 · 코어 1).
+ * 댄스 4종은 모두 45초 시간형 유산소이고, 종목마다 기본 동작 3~4단계를 따로 연습할 수 있다
+ * (ui/motion/DanceSteps.kt).
  */
 object ExerciseCatalog {
 
@@ -479,6 +482,79 @@ object ExerciseCatalog {
         met = 10.0f
     )
 
+    // ---------------- 댄스 4종 (v0.4.5 신규) ----------------
+
+    val shuffleDance = Exercise(
+        id = "shuffle_dance",
+        name = "셔플 댄스",
+        group = MuscleGroup.DANCE,
+        moveType = MoveType.TIME,
+        targets = "전신·심폐·리듬감",
+        formPoints = listOf(
+            "한 발은 앞, 반대 발은 뒤로 번갈아 밀며 무릎을 가볍게 든다",
+            "발끝으로 살짝 옮기되 발바닥을 끌지 않아 소리를 죽인다",
+            "팔은 다리와 반대 방향으로 흔들어 상체 리듬을 살린다"
+        ),
+        defaultSeconds = 45,
+        quietAlternative = "점프를 빼고 '제자리 스텝 셔플'로 바꾸면 아랫집 소리 없이 같은 리듬을 탈 수 있어요",
+        hasSampleVideo = true,
+        breathingTip = "박자에 맞춰 짧게 들이마시고 길게 내쉬며 리듬을 유지하세요",
+        met = 6.5f,
+        lowBackNote = "허리를 젖히지 말고 배에 힘을 준 채 상체를 세워 리듬을 타요"
+    )
+
+    val rhythmStepTouch = Exercise(
+        id = "rhythm_step_touch",
+        name = "리듬 스텝 터치",
+        group = MuscleGroup.DANCE,
+        moveType = MoveType.TIME,
+        targets = "전신·심폐·옆구리",
+        formPoints = listOf(
+            "한 발을 옆으로 내딛고 반대 발을 끌어와 가볍게 터치한다",
+            "무릎은 항상 살짝 굽힌 채 골반을 좌우로 흔든다",
+            "팔은 어깨 높이에서 좌우로 크게 흔들어 준다"
+        ),
+        defaultSeconds = 45,
+        quietAlternative = "발을 끌지 않고 한 발씩 들어 옮기면 소리 없이 할 수 있어요",
+        breathingTip = "옆으로 내딛을 때 들이마시고, 발을 모으며 내쉬세요",
+        met = 5.0f
+    )
+
+    val grapevineStep = Exercise(
+        id = "grapevine_step",
+        name = "그래이프바인 스텝",
+        group = MuscleGroup.DANCE,
+        moveType = MoveType.TIME,
+        targets = "전신·하체 협응·심폐",
+        formPoints = listOf(
+            "옆으로 한 발 내딛고, 반대 발을 앞뒤로 교차해 붙인다",
+            "골반과 어깨는 정면을 유지하고 무릎은 가볍게 굽힌다",
+            "교차할 때 발이 꼬이지 않게 한 박자씩 천천히 옮긴다"
+        ),
+        defaultSeconds = 45,
+        quietAlternative = "점프 없이 발만 교차해 옮기는 동작이라 층간 소음이 거의 없습니다",
+        breathingTip = "한 걸음마다 끊지 말고 네 박자에 맞춰 길게 호흡하세요",
+        met = 5.5f
+    )
+
+    val bounceCardioDance = Exercise(
+        id = "bounce_cardio_dance",
+        name = "바운스 카디오 댄스",
+        group = MuscleGroup.DANCE,
+        moveType = MoveType.TIME,
+        targets = "전신·심폐·엉덩이",
+        formPoints = listOf(
+            "무릎을 굽혔다 펴며 제자리에서 가볍게 바운스한다",
+            "팔은 머리 위까지 올렸다 내리며 리듬을 크게 만든다",
+            "착지할 때 무릎을 살짝 굽혀 발소리를 줄인다"
+        ),
+        defaultSeconds = 45,
+        quietAlternative = "점프 대신 '카프 바운스'(뒤꿈치만 들었다 내리기)로 바꾸면 층간 소음 없이 심폐를 자극해요",
+        breathingTip = "올라갈 때 내쉬고 바운스에서 가볍게 들이마시며 리듬을 타세요",
+        met = 7.0f,
+        lowBackNote = "허리를 젖히지 말고 갈비뼈를 살짝 말아 배에 힘을 유지하세요"
+    )
+
     // ---------------- 아령 5종 (v0.2.0 신규) ----------------
 
     val dumbbellSquat = Exercise(
@@ -616,18 +692,22 @@ object ExerciseCatalog {
         lowBackNote = "허리를 말아 둥글게 만들고 돌리면 허리 부담이 줄어요"
     )
 
-    /** 홈에 노출되는 순서: 맨몸 하체 → 상체 → 코어 → 전신, 이어서 아령 7종. */
+    /** 홈에 노출되는 순서: 맨몸 하체 → 상체 → 코어 → 전신 → 댄스, 이어서 아령 7종. */
     val all: List<Exercise> = listOf(
         squat, lunge, wideSquat, sideLunge, wallSit, gluteBridge, calfRaise,
         pushUp, pikePushUp, superman, chairDips, shoulderTap,
         crunch, legRaise, plank, bicycleCrunch, birdDog, deadBug, sidePlank,
         jumpingJack, mountainClimber, burpee, highKnees,
+        shuffleDance, rhythmStepTouch, grapevineStep, bounceCardioDance,
         dumbbellSquat, dumbbellShoulderPress, dumbbellCurl, dumbbellBentOverRow,
         dumbbellDeadlift, dumbbellLateralRaise, dumbbellRussianTwist
     )
 
     /** 아령 운동 7종. */
     val dumbbells: List<Exercise> = all.filter { it.isDumbbell }
+
+    /** 댄스 유산소 4종(기본 동작 분할 연습 대상). */
+    val dances: List<Exercise> = all.filter { it.group == MuscleGroup.DANCE }
 
     /** 허리 부담 적은 운동(필터·배지). */
     val lowBackFriendly: List<Exercise> = all.filter { it.lowBackFriendly }
@@ -644,7 +724,7 @@ object ExerciseCatalog {
 
     /**
      * 홈 화면 필터 3종(부위 · 장비 · 허리 부담 적은)을 한 번에 적용한다.
-     * 모두 null/false면 전체 30종.
+     * 모두 null/false면 전체 34종.
      */
     fun filtered(
         group: MuscleGroup? = null,

@@ -15,15 +15,19 @@ import kotlin.math.min
  * 영상이 아직 없는 운동을 리듬에 맞춰 움직이는 스틱 피겨 가이드로 보여 준다.
  *
  * @param phase 0~1. 한 번의 동작 주기 안에서의 진행률(SessionEngine.cycleFraction)
+ * @param scriptOverride 이 자세로 그린다(댄스 기본 동작 분할 연습). null이면 운동 기본 동작.
  */
 @Composable
 fun MotionGuide(
     exerciseId: String,
     accent: Color,
     phase: Float,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scriptOverride: MotionScript? = null
 ) {
-    val script = remember(exerciseId) { ExerciseMotions.forExercise(exerciseId) }
+    val script = remember(exerciseId, scriptOverride) {
+        scriptOverride ?: ExerciseMotions.forExercise(exerciseId)
+    }
     val groundNorm = remember(script) { Skeleton.groundLevel(script) }
 
     Canvas(modifier = modifier) {

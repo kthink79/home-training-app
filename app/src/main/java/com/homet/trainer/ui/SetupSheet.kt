@@ -45,6 +45,7 @@ import com.homet.trainer.data.MoveType
 import com.homet.trainer.data.TrainerCharacter
 import com.homet.trainer.data.TrainerCharacters
 import com.homet.trainer.session.SessionConfig
+import com.homet.trainer.ui.motion.DanceSteps
 import com.homet.trainer.ui.theme.Mint
 import com.homet.trainer.ui.theme.Surface1
 import com.homet.trainer.ui.theme.Surface2
@@ -67,7 +68,10 @@ fun SetupSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = androidx.compose.ui.platform.LocalContext.current
-    var characterId by remember { mutableStateOf(TrainerCharacters.mint.id) }
+    // 이 종목 영상이 들어 있는 캐릭터를 먼저 보여 준다(예: 셔플 댄스 → 루미나 영상).
+    var characterId by remember {
+        mutableStateOf(ExerciseVideoRegistry.defaultCharacterFor(exercise.id) ?: TrainerCharacters.mint.id)
+    }
     var sets by remember { mutableIntStateOf(3) }
     var reps by remember { mutableIntStateOf(exercise.defaultReps.coerceIn(SessionConfig.MIN_REPS, SessionConfig.MAX_REPS)) }
     var seconds by remember { mutableIntStateOf(exercise.defaultSeconds.coerceIn(SessionConfig.MIN_SECONDS, SessionConfig.MAX_SECONDS)) }
@@ -80,6 +84,7 @@ fun SetupSheet(
     }
     val hasVideo = videoSource.hasVideo
     val accent = accentColor(character.accent)
+    val danceSteps = remember(exercise.id) { DanceSteps.forExercise(exercise.id) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -156,6 +161,28 @@ fun SetupSheet(
                         color = WarnAmber,
                         modifier = Modifier.padding(14.dp)
                     )
+                }
+            }
+
+            if (danceSteps.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Surface(color = Mint.copy(alpha = 0.10f), shape = RoundedCornerShape(18.dp)) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text(
+                            text = "💃 기본 동작 ${danceSteps.size}단계 · 트레이닝 화면에서 스텝별 반복 연습",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Mint
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        danceSteps.forEachIndexed { index, step ->
+                            Text(
+                                text = "${index + 1}. ${step.name} — ${step.rhythm}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
             }
 
