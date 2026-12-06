@@ -28,7 +28,8 @@ enum class MoveType(val label: String) {
  * @param targets 한 줄 목표 부위
  * @param formPoints 실행 화면에 보여 줄 자세 포인트(짧게 2~3개)
  * @param quietAlternative 층간 소음 안심 모드에서 안내하는 무소음 대체 동작
- * @param hasSampleVideo 앱에 실제 영상이 들어 있는 종목인지(스쿼트·런지·글루트 브릿지·카프 레이즈 4종)
+ * @param hasSampleVideo 앱에 실제 영상이 들어 있는 종목인지(스쿼트·런지·와이드 스쿼트·글루트 브릿지·카프 레이즈·
+ *   푸시업·팔벌려뛰기·셔플 댄스 8종)
  * @param equipment 맨몸/아령 구분
  * @param breathingTip 운동 중 호흡법 한 줄 가이드(트레이닝·상세 화면에 표시)
  * @param met 예상 소모 칼로리 계산에 쓰는 운동 강도(MET)
@@ -120,6 +121,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 12,
         quietAlternative = "천천히 앉고 일어나면 소리 없이 할 수 있습니다",
+        hasSampleVideo = true,
         breathingTip = "앉을 때 들이마시고, 일어나며 길게 내쉬세요",
         met = 5.0f,
         lowBackFriendly = true,
@@ -214,6 +216,7 @@ object ExerciseCatalog {
             "가슴이 바닥에 닿기 직전까지 내린다"
         ),
         defaultReps = 10,
+        hasSampleVideo = true,
         breathingTip = "내려갈 때 들이마시고, 밀어 올리며 내쉬세요",
         met = 8.0f,
         lowBackFriendly = true,
@@ -425,6 +428,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 20,
         quietAlternative = "제자리 사이드 스텝으로 팔만 크게 벌려 뛰지 않아도 같은 효과",
+        hasSampleVideo = true,
         breathingTip = "동작 내내 짧게 끊지 말고 리듬 있게 숨을 쉬세요",
         met = 8.0f,
         lowBackFriendly = true

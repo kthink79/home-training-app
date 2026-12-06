@@ -183,7 +183,10 @@ class ExerciseCatalogTest {
     @Test
     fun `영상이 들어 있는 종목에만 샘플 영상 표시가 붙는다`() {
         assertEquals(
-            listOf("squat", "lunge", "glute_bridge", "calf_raise", "shuffle_dance"),
+            listOf(
+                "squat", "lunge", "wide_squat", "glute_bridge", "calf_raise",
+                "push_up", "jumping_jack", "shuffle_dance"
+            ),
             ExerciseCatalog.all.filter { it.hasSampleVideo }.map { it.id }
         )
     }
