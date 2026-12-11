@@ -28,8 +28,8 @@ enum class MoveType(val label: String) {
  * @param targets 한 줄 목표 부위
  * @param formPoints 실행 화면에 보여 줄 자세 포인트(짧게 2~3개)
  * @param quietAlternative 층간 소음 안심 모드에서 안내하는 무소음 대체 동작
- * @param hasSampleVideo 앱에 실제 영상이 들어 있는 종목인지(스쿼트·런지·와이드 스쿼트·글루트 브릿지·카프 레이즈·
- *   푸시업·팔벌려뛰기·셔플 댄스 8종)
+ * @param hasSampleVideo 앱에 실제 영상이 들어 있는 종목인지(스쿼트·런지·와이드 스쿼트·사이드 런지·글루트 브릿지·카프 레이즈·
+ *   푸시업·팔벌려뛰기·하이 니즈·덤벨 컬·셔플 댄스 11종)
  * @param equipment 맨몸/아령 구분
  * @param breathingTip 운동 중 호흡법 한 줄 가이드(트레이닝·상세 화면에 표시)
  * @param met 예상 소모 칼로리 계산에 쓰는 운동 강도(MET)
@@ -142,6 +142,7 @@ object ExerciseCatalog {
         defaultReps = 10,
         quietAlternative = "발을 끌지 않고 들어 옮기면 아파트에서도 조용합니다",
         breathingTip = "옆으로 내려갈 때 들이마시고, 일어나며 내쉬세요",
+        hasSampleVideo = true,
         met = 5.0f,
         lowBackNote = "상체를 세우고 엉덩이를 뒤로 보내면 허리 부담이 줄어요"
     )
@@ -448,6 +449,7 @@ object ExerciseCatalog {
         defaultReps = 30,
         quietAlternative = "무릎을 허리 높이까지 올리지 않고 '제자리 걷기'로 바꾸면 아랫집 소리 걱정이 없습니다",
         breathingTip = "빠르게 끊지 말고 리듬에 맞춰 짧게 숨을 쉬세요",
+        hasSampleVideo = true,
         met = 8.0f,
         lowBackFriendly = true
     )
@@ -615,6 +617,7 @@ object ExerciseCatalog {
         defaultReps = 12,
         quietAlternative = "팔만 움직이는 동작이라 소음이 없습니다",
         equipment = Equipment.DUMBBELL,
+        hasSampleVideo = true,
         breathingTip = "들어 올릴 때 내쉬고, 내리며 들이마셔요",
         met = 3.5f,
         lowBackFriendly = true

@@ -184,8 +184,8 @@ class ExerciseCatalogTest {
     fun `영상이 들어 있는 종목에만 샘플 영상 표시가 붙는다`() {
         assertEquals(
             listOf(
-                "squat", "lunge", "wide_squat", "glute_bridge", "calf_raise",
-                "push_up", "jumping_jack", "shuffle_dance"
+                "squat", "lunge", "wide_squat", "side_lunge", "glute_bridge", "calf_raise",
+                "push_up", "jumping_jack", "high_knees", "shuffle_dance", "dumbbell_curl"
             ),
             ExerciseCatalog.all.filter { it.hasSampleVideo }.map { it.id }
         )
@@ -259,7 +259,12 @@ class ExerciseCatalogTest {
         ExerciseCatalog.dumbbells.forEach { exercise ->
             assertEquals(Equipment.DUMBBELL, exercise.equipment)
             assertTrue("${exercise.name} 는 소음이 적어야 한다", exercise.quietAlternative != null)
-            assertFalse(exercise.hasSampleVideo)
+            // v0.4.9: 덤벨 바이셉스 컬 영상이 들어와 이 종목만 샘플 영상이 있다.
+            assertEquals(
+                "${exercise.name} 샘플 영상 여부",
+                exercise.id == "dumbbell_curl",
+                exercise.hasSampleVideo
+            )
         }
     }
 }

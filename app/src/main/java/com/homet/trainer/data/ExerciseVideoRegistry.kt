@@ -52,7 +52,7 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
-     * v0.4.8: 민트 6종(와이드 스쿼트·팔벌려뛰기 추가) · 루나 1종 · 테오 7종 · 루미나 5종.
+     * v0.4.9: 민트 6종 · 루나 1종 · 테오 10종(사이드 런지·하이 니즈·덤벨 컬 추가) · 루미나 5종.
      */
     val shippedNames: Set<String> = setOf(
         "mint_squat",
@@ -69,6 +69,9 @@ object ExerciseVideoRegistry {
         "theo_push_up",
         "theo_wide_squat",
         "theo_jumping_jack",
+        "theo_side_lunge",
+        "theo_high_knees",
+        "theo_dumbbell_curl",
         "lumina_squat",
         "lumina_lunge",
         "lumina_glute_bridge",
@@ -94,6 +97,9 @@ object ExerciseVideoRegistry {
         "theo_push_up",
         "theo_wide_squat",
         "theo_jumping_jack",
+        "theo_side_lunge",
+        "theo_high_knees",
+        "theo_dumbbell_curl",
         "lumina_squat",
         "lumina_lunge",
         "lumina_glute_bridge",
