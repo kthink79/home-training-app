@@ -111,12 +111,19 @@ class DanceExerciseTest {
     }
 
     @Test
-    fun `셔플 댄스만 영상 배지를 가지고 기본 캐릭터가 루미나다`() {
-        assertTrue(ExerciseCatalog.shuffleDance.hasSampleVideo)
-        ExerciseCatalog.dances.filter { it.id != "shuffle_dance" }.forEach {
-            assertFalse("${it.name} 는 아직 영상이 없어야 함", it.hasSampleVideo)
-        }
-        assertEquals("lumina", ExerciseVideoRegistry.defaultCharacterFor("shuffle_dance"))
+    fun `댄스 4종 모두 영상 배지를 가지고 셔플 댄스는 테오와 루미나 영상이 있다`() {
+        assertTrue(ExerciseCatalog.dances.all { it.hasSampleVideo })
+        // 기본 캐릭터는 목록(mint·luna·theo·lumina)에서 영상을 가진 첫 캐릭터다.
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("shuffle_dance"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "shuffle_dance"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("theo", "shuffle_dance"))
+        assertEquals(
+            "lumina_shuffle_dance",
+            ExerciseVideoRegistry.resolve("lumina", "shuffle_dance", ExerciseVideoRegistry.shippedNames)
+        )
+        assertEquals(
+            "theo_shuffle_dance",
+            ExerciseVideoRegistry.resolve("theo", "shuffle_dance", ExerciseVideoRegistry.shippedNames)
+        )
     }
 }

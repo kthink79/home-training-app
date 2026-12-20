@@ -52,8 +52,8 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
-     * v0.4.11: 민트 6종 · 루나 1종 · 테오 23종(덤벨 스쿼트·벤트오버 로우·데드리프트·러시안 트위스트·
-     * 버피·월 싯·파이크 푸시업·슈퍼맨·숄더 탭·크런치 10종 추가) · 루미나 5종.
+     * v0.4.12: 민트 6종 · 루나 1종 · 테오 34종(체어 딥스·레그 레이즈·플랭크·바이시클 크런치·
+     * 버드독·데드버그·사이드 플랭크·셔플 댄스·리듬 스텝 터치·그래이프바인 스텝·바운스 카디오 댄스 11종 추가) · 루미나 5종.
      */
     val shippedNames: Set<String> = setOf(
         "mint_squat",
@@ -86,6 +86,17 @@ object ExerciseVideoRegistry {
         "theo_superman",
         "theo_shoulder_tap",
         "theo_crunch",
+        "theo_chair_dips",
+        "theo_leg_raise",
+        "theo_plank",
+        "theo_bicycle_crunch",
+        "theo_bird_dog",
+        "theo_dead_bug",
+        "theo_side_plank",
+        "theo_shuffle_dance",
+        "theo_rhythm_step_touch",
+        "theo_grapevine_step",
+        "theo_bounce_cardio_dance",
         "lumina_squat",
         "lumina_lunge",
         "lumina_glute_bridge",
@@ -127,6 +138,17 @@ object ExerciseVideoRegistry {
         "theo_superman",
         "theo_shoulder_tap",
         "theo_crunch",
+        "theo_chair_dips",
+        "theo_leg_raise",
+        "theo_plank",
+        "theo_bicycle_crunch",
+        "theo_bird_dog",
+        "theo_dead_bug",
+        "theo_side_plank",
+        "theo_shuffle_dance",
+        "theo_rhythm_step_touch",
+        "theo_grapevine_step",
+        "theo_bounce_cardio_dance",
         "lumina_squat",
         "lumina_lunge",
         "lumina_glute_bridge",
@@ -159,7 +181,8 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 종목 영상이 들어 있는 첫 캐릭터 id(설정 시트 기본 캐릭터 선택용).
-     * 예: 셔플 댄스 → 루미나. 영상이 있는 캐릭터가 없으면 null.
+     * 예: 체어 딥스 → 테오, 스쿼트 → 민트. 영상이 있는 캐릭터가 없으면 null.
+     * v0.4.12부터 셔플 댄스는 테오·루미나 둘 다 영상이 있어 목록 순서상 테오가 기본이 된다.
      */
     fun defaultCharacterFor(exerciseId: String): String? =
         TrainerCharacters.all.firstOrNull { hasShippedVideo(it.id, exerciseId) }?.id

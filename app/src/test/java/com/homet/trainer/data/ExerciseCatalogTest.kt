@@ -181,17 +181,20 @@ class ExerciseCatalogTest {
     }
 
     @Test
-    fun `영상이 들어 있는 종목에만 샘플 영상 표시가 붙는다`() {
+    fun `34종 운동 모두 샘플 영상 표시가 붙는다`() {
         assertEquals(
             listOf(
                 "squat", "lunge", "wide_squat", "side_lunge", "wall_sit", "glute_bridge", "calf_raise",
-                "push_up", "pike_push_up", "superman", "shoulder_tap", "crunch",
+                "push_up", "pike_push_up", "superman", "chair_dips", "shoulder_tap", "crunch",
+                "leg_raise", "plank", "bicycle_crunch", "bird_dog", "dead_bug", "side_plank",
                 "jumping_jack", "mountain_climber", "burpee", "high_knees", "shuffle_dance",
+                "rhythm_step_touch", "grapevine_step", "bounce_cardio_dance",
                 "dumbbell_squat", "dumbbell_shoulder_press", "dumbbell_curl", "dumbbell_bent_over_row",
                 "dumbbell_deadlift", "dumbbell_lateral_raise", "dumbbell_russian_twist"
             ),
             ExerciseCatalog.all.filter { it.hasSampleVideo }.map { it.id }
         )
+        assertTrue(ExerciseCatalog.all.all { it.hasSampleVideo })
     }
 
     @Test

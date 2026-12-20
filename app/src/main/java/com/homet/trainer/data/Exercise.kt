@@ -273,6 +273,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 10,
         quietAlternative = "의자를 벽 가까이 두고 천천히 하면 흔들림과 소리가 적습니다",
+        hasSampleVideo = true,
         breathingTip = "내려갈 때 들이마시고, 밀어 올리며 내쉬세요",
         met = 5.0f
     )
@@ -326,6 +327,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 12,
         quietAlternative = "천천히 내리는 동작만 지켜도 소리가 나지 않습니다",
+        hasSampleVideo = true,
         breathingTip = "다리를 들 때 내쉬고, 내릴 때 들이마셔요",
         met = 3.8f
     )
@@ -343,6 +345,7 @@ object ExerciseCatalog {
         ),
         defaultSeconds = 30,
         quietAlternative = "정지 자세라 소음이 전혀 없습니다",
+        hasSampleVideo = true,
         breathingTip = "숨을 참지 말고 3초 들이마시고 3초 내쉬는 리듬을 유지하세요",
         met = 3.8f,
         lowBackFriendly = true,
@@ -361,6 +364,7 @@ object ExerciseCatalog {
             "허리를 바닥에 붙인 채 회전한다"
         ),
         defaultReps = 12,
+        hasSampleVideo = true,
         breathingTip = "몸을 비틀 때 숨을 내쉬고, 돌아올 때 들이마셔요",
         met = 4.5f
     )
@@ -378,6 +382,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 10,
         quietAlternative = "바닥에서 하는 정지 자세라 소음이 없습니다",
+        hasSampleVideo = true,
         breathingTip = "팔·다리를 뻗을 때 내쉬고, 모을 때 들이마셔요",
         met = 3.0f,
         lowBackFriendly = true,
@@ -397,6 +402,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 10,
         quietAlternative = "바닥에서 천천히 하는 동작이라 소음이 없습니다",
+        hasSampleVideo = true,
         breathingTip = "팔·다리를 뻗을 때 내쉬고, 돌아올 때 들이마셔요",
         met = 3.5f,
         lowBackFriendly = true,
@@ -416,6 +422,7 @@ object ExerciseCatalog {
         ),
         defaultSeconds = 30,
         quietAlternative = "정지 자세라 소음이 전혀 없습니다",
+        hasSampleVideo = true,
         breathingTip = "숨을 참지 말고 천천히 들이마시고 내쉬며 버티세요",
         met = 3.8f,
         lowBackNote = "아래쪽 어깨를 으쓱하지 말고 골반을 살짝 말아 허리가 꺾이지 않게 유지하세요"
@@ -529,6 +536,7 @@ object ExerciseCatalog {
         ),
         defaultSeconds = 45,
         quietAlternative = "발을 끌지 않고 한 발씩 들어 옮기면 소리 없이 할 수 있어요",
+        hasSampleVideo = true,
         breathingTip = "옆으로 내딛을 때 들이마시고, 발을 모으며 내쉬세요",
         met = 5.0f
     )
@@ -546,6 +554,7 @@ object ExerciseCatalog {
         ),
         defaultSeconds = 45,
         quietAlternative = "점프 없이 발만 교차해 옮기는 동작이라 층간 소음이 거의 없습니다",
+        hasSampleVideo = true,
         breathingTip = "한 걸음마다 끊지 말고 네 박자에 맞춰 길게 호흡하세요",
         met = 5.5f
     )
@@ -563,6 +572,7 @@ object ExerciseCatalog {
         ),
         defaultSeconds = 45,
         quietAlternative = "점프 대신 '카프 바운스'(뒤꿈치만 들었다 내리기)로 바꾸면 층간 소음 없이 심폐를 자극해요",
+        hasSampleVideo = true,
         breathingTip = "올라갈 때 내쉬고 바운스에서 가볍게 들이마시며 리듬을 타세요",
         met = 7.0f,
         lowBackNote = "허리를 젖히지 말고 갈비뼈를 살짝 말아 배에 힘을 유지하세요"
