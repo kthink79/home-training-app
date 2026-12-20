@@ -468,6 +468,7 @@ object ExerciseCatalog {
         defaultReps = 20,
         quietAlternative = "무릎을 천천히 당기는 '슬로우 클라이머'로 바꾸면 발소리가 나지 않습니다",
         breathingTip = "무릎을 당길 때마다 짧게 내쉬고, 엉덩이는 낮게 유지하세요",
+        hasSampleVideo = true,
         met = 8.0f
     )
 
@@ -597,6 +598,7 @@ object ExerciseCatalog {
         defaultReps = 10,
         quietAlternative = "서서 하는 동작이라 소리가 거의 없습니다",
         equipment = Equipment.DUMBBELL,
+        hasSampleVideo = true,
         breathingTip = "밀어 올릴 때 내쉬고, 내릴 때 들이마셔요",
         met = 5.0f,
         lowBackFriendly = true,
@@ -675,6 +677,7 @@ object ExerciseCatalog {
         defaultReps = 12,
         quietAlternative = "무게를 가볍게 하고 천천히 들면 소리가 거의 없습니다",
         equipment = Equipment.DUMBBELL,
+        hasSampleVideo = true,
         breathingTip = "들어 올릴 때 내쉬고, 내릴 때 들이마셔요",
         met = 3.5f,
         lowBackNote = "허리를 젖히지 말고 배에 힘을 주고 서서 하세요"

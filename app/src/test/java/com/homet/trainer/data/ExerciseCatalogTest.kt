@@ -185,7 +185,8 @@ class ExerciseCatalogTest {
         assertEquals(
             listOf(
                 "squat", "lunge", "wide_squat", "side_lunge", "glute_bridge", "calf_raise",
-                "push_up", "jumping_jack", "high_knees", "shuffle_dance", "dumbbell_curl"
+                "push_up", "jumping_jack", "mountain_climber", "high_knees", "shuffle_dance",
+                "dumbbell_shoulder_press", "dumbbell_curl", "dumbbell_lateral_raise"
             ),
             ExerciseCatalog.all.filter { it.hasSampleVideo }.map { it.id }
         )
@@ -259,10 +260,10 @@ class ExerciseCatalogTest {
         ExerciseCatalog.dumbbells.forEach { exercise ->
             assertEquals(Equipment.DUMBBELL, exercise.equipment)
             assertTrue("${exercise.name} 는 소음이 적어야 한다", exercise.quietAlternative != null)
-            // v0.4.9: 덤벨 바이셉스 컬 영상이 들어와 이 종목만 샘플 영상이 있다.
+            // v0.4.10: 덤벨 바이셉스 컬·덤벨 숄더프레스·덤벨 레터럴 레이즈 영상이 들어와 이 세 종목만 샘플 영상이 있다.
             assertEquals(
                 "${exercise.name} 샘플 영상 여부",
-                exercise.id == "dumbbell_curl",
+                exercise.id in setOf("dumbbell_curl", "dumbbell_shoulder_press", "dumbbell_lateral_raise"),
                 exercise.hasSampleVideo
             )
         }
