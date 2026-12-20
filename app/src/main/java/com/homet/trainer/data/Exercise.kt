@@ -160,6 +160,7 @@ object ExerciseCatalog {
         ),
         defaultSeconds = 30,
         quietAlternative = "자세를 유지하는 동작이라 소음이 전혀 없습니다",
+        hasSampleVideo = true,
         breathingTip = "숨을 참지 말고 편하게 들이마시고 내쉬며 버티세요",
         met = 3.5f,
         lowBackFriendly = true,
@@ -236,6 +237,7 @@ object ExerciseCatalog {
             "팔꿈치를 옆으로 벌리지 않는다"
         ),
         defaultReps = 8,
+        hasSampleVideo = true,
         breathingTip = "머리를 내릴 때 들이마시고, 밀어 올리며 내쉬세요",
         met = 8.0f
     )
@@ -253,6 +255,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 10,
         quietAlternative = "바닥에 엎드린 자세라 소음이 없습니다",
+        hasSampleVideo = true,
         breathingTip = "들어 올릴 때 내쉬고, 내릴 때 들이마셔요",
         met = 3.0f
     )
@@ -287,6 +290,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 16,
         quietAlternative = "무릎을 대고 하는 플랭크로 바꾸면 소리가 거의 없습니다",
+        hasSampleVideo = true,
         breathingTip = "손을 짚을 때 짧게 내쉬고, 엉덩이는 낮게 유지하세요",
         met = 4.5f
     )
@@ -304,6 +308,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 15,
         quietAlternative = "바닥에서 하는 동작이라 소음이 거의 없습니다",
+        hasSampleVideo = true,
         breathingTip = "올라올 때 숨을 내쉬고, 내려가며 들이마셔요",
         met = 3.8f
     )
@@ -485,6 +490,7 @@ object ExerciseCatalog {
         ),
         defaultReps = 10,
         quietAlternative = "점프 대신 스쿼트 + 스텝 플랭크로 바꾸면 아랫집 소리 걱정이 없습니다",
+        hasSampleVideo = true,
         breathingTip = "내려갈 때 들이마시고, 일어나 점프할 때 크게 내쉬세요",
         met = 10.0f
     )
@@ -578,6 +584,7 @@ object ExerciseCatalog {
         defaultReps = 10,
         quietAlternative = "천천히 앉고 일어나면 소리 없이 할 수 있습니다",
         equipment = Equipment.DUMBBELL,
+        hasSampleVideo = true,
         breathingTip = "앉을 때 들이마시고, 일어나며 내쉬세요",
         met = 5.5f,
         lowBackFriendly = true,
@@ -639,6 +646,7 @@ object ExerciseCatalog {
         defaultReps = 10,
         quietAlternative = "덤벨을 천천히 내리고 당기면 아파트에서도 무리 없습니다",
         equipment = Equipment.DUMBBELL,
+        hasSampleVideo = true,
         breathingTip = "당길 때 내쉬고, 내릴 때 들이마셔요",
         met = 5.5f,
         lowBackNote = "허리를 굽히지 말고 가슴을 편 채 엉덩이를 뒤로 빼세요"
@@ -658,6 +666,7 @@ object ExerciseCatalog {
         defaultReps = 10,
         quietAlternative = "덤벨을 바닥에 내려놓지 않고 천천히 하면 소음이 적습니다",
         equipment = Equipment.DUMBBELL,
+        hasSampleVideo = true,
         breathingTip = "내릴 때 들이마시고, 일어서며 내쉬세요",
         met = 6.0f,
         lowBackNote = "허리를 굽히지 말고 가슴을 편 채 엉덩이를 뒤로 빼세요"
@@ -697,6 +706,7 @@ object ExerciseCatalog {
         defaultReps = 16,
         quietAlternative = "바닥에 앉아 천천히 돌리면 소리가 나지 않습니다",
         equipment = Equipment.DUMBBELL,
+        hasSampleVideo = true,
         breathingTip = "몸을 돌릴 때 내쉬고, 가운데로 올 때 들이마셔요",
         met = 4.0f,
         lowBackNote = "허리를 말아 둥글게 만들고 돌리면 허리 부담이 줄어요"

@@ -52,7 +52,8 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
-     * v0.4.10: 민트 6종 · 루나 1종 · 테오 13종(덤벨 숄더프레스·덤벨 레터럴 레이즈·마운틴 클라이머 추가) · 루미나 5종.
+     * v0.4.11: 민트 6종 · 루나 1종 · 테오 23종(덤벨 스쿼트·벤트오버 로우·데드리프트·러시안 트위스트·
+     * 버피·월 싯·파이크 푸시업·슈퍼맨·숄더 탭·크런치 10종 추가) · 루미나 5종.
      */
     val shippedNames: Set<String> = setOf(
         "mint_squat",
@@ -75,6 +76,16 @@ object ExerciseVideoRegistry {
         "theo_dumbbell_shoulder_press",
         "theo_dumbbell_lateral_raise",
         "theo_mountain_climber",
+        "theo_dumbbell_squat",
+        "theo_dumbbell_bent_over_row",
+        "theo_dumbbell_deadlift",
+        "theo_dumbbell_russian_twist",
+        "theo_burpee",
+        "theo_wall_sit",
+        "theo_pike_push_up",
+        "theo_superman",
+        "theo_shoulder_tap",
+        "theo_crunch",
         "lumina_squat",
         "lumina_lunge",
         "lumina_glute_bridge",
@@ -106,6 +117,16 @@ object ExerciseVideoRegistry {
         "theo_dumbbell_shoulder_press",
         "theo_dumbbell_lateral_raise",
         "theo_mountain_climber",
+        "theo_dumbbell_squat",
+        "theo_dumbbell_bent_over_row",
+        "theo_dumbbell_deadlift",
+        "theo_dumbbell_russian_twist",
+        "theo_burpee",
+        "theo_wall_sit",
+        "theo_pike_push_up",
+        "theo_superman",
+        "theo_shoulder_tap",
+        "theo_crunch",
         "lumina_squat",
         "lumina_lunge",
         "lumina_glute_bridge",
