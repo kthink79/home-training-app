@@ -55,11 +55,13 @@ class ExerciseVideoRegistryTest {
                 "theo_rhythm_step_touch", "theo_grapevine_step", "theo_bounce_cardio_dance",
                 "lumina_squat", "lumina_lunge", "lumina_glute_bridge", "lumina_calf_raise",
                 "lumina_shuffle_dance", "lumina_wide_squat", "lumina_side_lunge",
-                "lumina_jumping_jack", "lumina_dumbbell_curl"
+                "lumina_jumping_jack", "lumina_dumbbell_curl",
+                "lumina_dumbbell_squat", "lumina_dumbbell_shoulder_press",
+                "lumina_dumbbell_lateral_raise", "lumina_high_knees"
             ),
             ExerciseVideoRegistry.shippedNames
         )
-        assertEquals(50, ExerciseVideoRegistry.shippedNames.size)
+        assertEquals(54, ExerciseVideoRegistry.shippedNames.size)
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "squat"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "wide_squat"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "jumping_jack"))
@@ -105,6 +107,10 @@ class ExerciseVideoRegistryTest {
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "side_lunge"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "jumping_jack"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "dumbbell_curl"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "dumbbell_squat"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "dumbbell_shoulder_press"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "dumbbell_lateral_raise"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "high_knees"))
         // 버피·체어 딥스·코어 등은 테오 전용이라 다른 캐릭터에는 아직 영상이 없다.
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("mint", "burpee"))
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("luna", "chair_dips"))
@@ -137,13 +143,18 @@ class ExerciseVideoRegistryTest {
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("side_lunge"))
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("jumping_jack"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_curl"))
+        // v0.4.14 루미나 추가 4종도 테오가 앞선 캐릭터라 기본은 그대로 테오다.
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_squat"))
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_shoulder_press"))
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_lateral_raise"))
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("high_knees"))
         assertNull(ExerciseVideoRegistry.defaultCharacterFor("없는운동"))
     }
 
     @Test
     fun `세로 영상 이름은 실제로 들어 있는 영상과 같다`() {
         assertTrue(ExerciseVideoRegistry.portraitNames.all { it in ExerciseVideoRegistry.shippedNames })
-        assertEquals(49, ExerciseVideoRegistry.portraitNames.size)
+        assertEquals(53, ExerciseVideoRegistry.portraitNames.size)
         // 민트 스쿼트만 가로 16:9라 세로 목록에서 제외된다.
         assertFalse("mint_squat" in ExerciseVideoRegistry.portraitNames)
         assertTrue("mint_wide_squat" in ExerciseVideoRegistry.portraitNames)
@@ -187,6 +198,10 @@ class ExerciseVideoRegistryTest {
         assertTrue("lumina_side_lunge" in ExerciseVideoRegistry.portraitNames)
         assertTrue("lumina_jumping_jack" in ExerciseVideoRegistry.portraitNames)
         assertTrue("lumina_dumbbell_curl" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_dumbbell_squat" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_dumbbell_shoulder_press" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_dumbbell_lateral_raise" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_high_knees" in ExerciseVideoRegistry.portraitNames)
     }
 
     @Test
