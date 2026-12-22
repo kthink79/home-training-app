@@ -37,7 +37,7 @@ class ExerciseVideoRegistryTest {
     }
 
     @Test
-    fun `빌드에 들어 있는 영상은 네 캐릭터 61종`() {
+    fun `빌드에 들어 있는 영상은 네 캐릭터 65종`() {
         assertEquals(
             setOf(
                 "mint_squat", "mint_lunge", "mint_glute_bridge", "mint_calf_raise",
@@ -60,11 +60,12 @@ class ExerciseVideoRegistryTest {
                 "lumina_dumbbell_lateral_raise", "lumina_high_knees",
                 "lumina_rhythm_step_touch", "lumina_bounce_cardio_dance", "lumina_wall_sit",
                 "lumina_dumbbell_bent_over_row", "lumina_dumbbell_deadlift",
-                "lumina_dumbbell_russian_twist", "lumina_plank"
+                "lumina_dumbbell_russian_twist", "lumina_plank",
+                "lumina_crunch", "lumina_leg_raise", "lumina_bicycle_crunch", "lumina_bird_dog"
             ),
             ExerciseVideoRegistry.shippedNames
         )
-        assertEquals(61, ExerciseVideoRegistry.shippedNames.size)
+        assertEquals(65, ExerciseVideoRegistry.shippedNames.size)
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "squat"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "wide_squat"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "jumping_jack"))
@@ -121,6 +122,10 @@ class ExerciseVideoRegistryTest {
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "dumbbell_deadlift"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "dumbbell_russian_twist"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "plank"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "crunch"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "leg_raise"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "bicycle_crunch"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "bird_dog"))
         // v0.4.15에서 그래이프바인 스텝은 content_blocked로 막혀 루미나 영상이 없다(테오 전용).
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("lumina", "grapevine_step"))
         // 버피·체어 딥스·코어 등은 테오 전용이라 다른 캐릭터에는 아직 영상이 없다.
@@ -169,13 +174,18 @@ class ExerciseVideoRegistryTest {
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_deadlift"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_russian_twist"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("plank"))
+        // v0.4.17 루미나 복부·코어 4종도 테오가 앞선 캐릭터라 기본은 그대로 테오다.
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("crunch"))
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("leg_raise"))
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("bicycle_crunch"))
+        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("bird_dog"))
         assertNull(ExerciseVideoRegistry.defaultCharacterFor("없는운동"))
     }
 
     @Test
     fun `세로 영상 이름은 실제로 들어 있는 영상과 같다`() {
         assertTrue(ExerciseVideoRegistry.portraitNames.all { it in ExerciseVideoRegistry.shippedNames })
-        assertEquals(60, ExerciseVideoRegistry.portraitNames.size)
+        assertEquals(64, ExerciseVideoRegistry.portraitNames.size)
         // 민트 스쿼트만 가로 16:9라 세로 목록에서 제외된다.
         assertFalse("mint_squat" in ExerciseVideoRegistry.portraitNames)
         assertTrue("mint_wide_squat" in ExerciseVideoRegistry.portraitNames)
@@ -230,6 +240,10 @@ class ExerciseVideoRegistryTest {
         assertTrue("lumina_dumbbell_deadlift" in ExerciseVideoRegistry.portraitNames)
         assertTrue("lumina_dumbbell_russian_twist" in ExerciseVideoRegistry.portraitNames)
         assertTrue("lumina_plank" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_crunch" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_leg_raise" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_bicycle_crunch" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("lumina_bird_dog" in ExerciseVideoRegistry.portraitNames)
     }
 
     @Test
