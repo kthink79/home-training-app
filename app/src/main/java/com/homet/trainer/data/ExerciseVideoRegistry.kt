@@ -52,8 +52,9 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
-     * v0.4.15: 민트 6종 · 루나 1종 · 테오 34종 · 루미나 16종(리듬 스텝 터치·
-     * 바운스 카디오 댄스·월 싯 3종 추가; 그래이프바인 스텝은 content_blocked로 미탑재).
+     * v0.4.16: 민트 6종 · 루나 1종 · 테오 34종 · 루미나 20종(덤벨 벤트오버 로우·
+     * 덤벨 데드리프트·덤벨 러시안 트위스트·플랭크 4종 추가; 데드리프트·러시안 트위스트는
+     * 탱크탑+핫팬츠 복장으로 전환해 촬영).
      */
     val shippedNames: Set<String> = setOf(
         "mint_squat",
@@ -112,7 +113,11 @@ object ExerciseVideoRegistry {
         "lumina_high_knees",
         "lumina_rhythm_step_touch",
         "lumina_bounce_cardio_dance",
-        "lumina_wall_sit"
+        "lumina_wall_sit",
+        "lumina_dumbbell_bent_over_row",
+        "lumina_dumbbell_deadlift",
+        "lumina_dumbbell_russian_twist",
+        "lumina_plank"
     )
 
     /**
@@ -175,7 +180,11 @@ object ExerciseVideoRegistry {
         "lumina_high_knees",
         "lumina_rhythm_step_touch",
         "lumina_bounce_cardio_dance",
-        "lumina_wall_sit"
+        "lumina_wall_sit",
+        "lumina_dumbbell_bent_over_row",
+        "lumina_dumbbell_deadlift",
+        "lumina_dumbbell_russian_twist",
+        "lumina_plank"
     )
 
     /** 리소스 id가 세로 영상인지(화면 레이아웃 선택용). */
