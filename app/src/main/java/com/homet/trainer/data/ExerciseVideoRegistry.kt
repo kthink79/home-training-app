@@ -52,8 +52,10 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
-     * v0.4.17: 민트 6종 · 루나 1종 · 테오 34종 · 루미나 24종(복부·코어 4종 — 크런치·
-     * 레그 레이즈·바이시클 크런치·버드독 추가, 넷 다 원래 복장으로 촬영).
+     * v0.4.18: 민트 6종 · 루나 1종 · 테오 34종 · 루미나 34종(남은 10종 — 버피·체어 딥스·
+     * 데드버그·그래이프바인 스텝·마운틴 클라이머·파이크 푸시업·푸시업·플랭크 숄더 탭·
+     * 사이드 플랭크·슈퍼맨 등운동 추가. 그래이프바인 스텝만 탱크탑+핫팬츠 복장).
+     * 이로써 루미나가 34개 운동 전부의 영상을 가진다.
      */
     val shippedNames: Set<String> = setOf(
         "mint_squat",
@@ -120,7 +122,17 @@ object ExerciseVideoRegistry {
         "lumina_crunch",
         "lumina_leg_raise",
         "lumina_bicycle_crunch",
-        "lumina_bird_dog"
+        "lumina_bird_dog",
+        "lumina_burpee",
+        "lumina_chair_dips",
+        "lumina_dead_bug",
+        "lumina_grapevine_step",
+        "lumina_mountain_climber",
+        "lumina_pike_push_up",
+        "lumina_push_up",
+        "lumina_shoulder_tap",
+        "lumina_side_plank",
+        "lumina_superman"
     )
 
     /**
@@ -191,7 +203,17 @@ object ExerciseVideoRegistry {
         "lumina_crunch",
         "lumina_leg_raise",
         "lumina_bicycle_crunch",
-        "lumina_bird_dog"
+        "lumina_bird_dog",
+        "lumina_burpee",
+        "lumina_chair_dips",
+        "lumina_dead_bug",
+        "lumina_grapevine_step",
+        "lumina_mountain_climber",
+        "lumina_pike_push_up",
+        "lumina_push_up",
+        "lumina_shoulder_tap",
+        "lumina_side_plank",
+        "lumina_superman"
     )
 
     /** 리소스 id가 세로 영상인지(화면 레이아웃 선택용). */
