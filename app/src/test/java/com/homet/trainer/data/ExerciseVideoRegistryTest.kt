@@ -37,7 +37,7 @@ class ExerciseVideoRegistryTest {
     }
 
     @Test
-    fun `빌드에 들어 있는 영상은 네 캐릭터 85종`() {
+    fun `빌드에 들어 있는 영상은 네 캐릭터 95종`() {
         assertEquals(
             setOf(
                 "mint_squat", "mint_lunge", "mint_glute_bridge", "mint_calf_raise",
@@ -45,6 +45,8 @@ class ExerciseVideoRegistryTest {
                 "mint_side_lunge", "mint_high_knees", "mint_wall_sit", "mint_dumbbell_squat",
                 "mint_dumbbell_curl", "mint_dumbbell_shoulder_press", "mint_dumbbell_lateral_raise",
                 "mint_dumbbell_bent_over_row", "mint_dumbbell_deadlift", "mint_dumbbell_russian_twist",
+                "mint_push_up", "mint_pike_push_up", "mint_chair_dips", "mint_plank", "mint_side_plank",
+                "mint_shoulder_tap", "mint_crunch", "mint_bicycle_crunch", "mint_leg_raise", "mint_dead_bug",
                 "luna_squat",
                 "theo_squat", "theo_lunge", "theo_glute_bridge", "theo_calf_raise",
                 "theo_push_up", "theo_wide_squat", "theo_jumping_jack",
@@ -71,7 +73,7 @@ class ExerciseVideoRegistryTest {
             ),
             ExerciseVideoRegistry.shippedNames
         )
-        assertEquals(85, ExerciseVideoRegistry.shippedNames.size)
+        assertEquals(95, ExerciseVideoRegistry.shippedNames.size)
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "squat"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "wide_squat"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "jumping_jack"))
@@ -86,6 +88,17 @@ class ExerciseVideoRegistryTest {
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "dumbbell_bent_over_row"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "dumbbell_deadlift"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "dumbbell_russian_twist"))
+        // v0.4.20 민트 2차 10종.
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "push_up"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "pike_push_up"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "chair_dips"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "plank"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "side_plank"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "shoulder_tap"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "crunch"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "bicycle_crunch"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "leg_raise"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "dead_bug"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("luna", "squat"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("theo", "squat"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("theo", "calf_raise"))
@@ -154,11 +167,15 @@ class ExerciseVideoRegistryTest {
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "shoulder_tap"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "side_plank"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "superman"))
-        // 버피·체어 딥스·코어 등은 v0.4.18부터 루미나도 갖지만 민트·루나에는 아직 영상이 없다.
+        // 버피·마운틴 클라이머 등은 v0.4.18부터 루미나도 갖지만 민트·루나에는 아직 영상이 없다.
+        // v0.4.20에서 민트가 체어 딥스·플랭크·코어 10종을 가졌고, 남은 민트 8종은 버피·마운틴 클라이머·
+        // 버드독·슈퍼맨·카디오 댄스 4종이다.
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("mint", "burpee"))
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("luna", "chair_dips"))
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("luna", "plank"))
-        assertFalse(ExerciseVideoRegistry.hasShippedVideo("mint", "leg_raise"))
+        assertFalse(ExerciseVideoRegistry.hasShippedVideo("mint", "bird_dog"))
+        assertFalse(ExerciseVideoRegistry.hasShippedVideo("mint", "superman"))
+        assertFalse(ExerciseVideoRegistry.hasShippedVideo("mint", "mountain_climber"))
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("luna", "lunge"))
         // 셔플 댄스 영상은 루미나 전용에 더해 v0.4.12부터 테오도 따로 가진다.
         assertFalse(ExerciseVideoRegistry.hasShippedVideo("mint", "shuffle_dance"))
@@ -179,7 +196,7 @@ class ExerciseVideoRegistryTest {
         // 기본 캐릭터는 목록(mint·luna·theo·lumina)에서 영상이 있는 첫 캐릭터다.
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("shuffle_dance"))
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("squat"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("plank"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("plank"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("burpee"))
         // v0.4.13 루미나 추가 4종도 목록 순서상 앞선 캐릭터(민트·테오)가 기본으로 남는다.
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("wide_squat"))
@@ -197,26 +214,26 @@ class ExerciseVideoRegistryTest {
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("rhythm_step_touch"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("bounce_cardio_dance"))
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("wall_sit"))
-        // v0.4.16 루미나 추가 4종 중 덤벨 3종은 민트, 플랭크는 테오가 먼저다.
+        // v0.4.16 루미나 추가 4종 중 덤벨 3종은 민트, 플랭크도 v0.4.20부터 민트가 먼저다.
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_bent_over_row"))
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_deadlift"))
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("dumbbell_russian_twist"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("plank"))
-        // v0.4.17 루미나 복부·코어 4종도 테오가 앞선 캐릭터라 기본은 그대로 테오다.
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("crunch"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("leg_raise"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("bicycle_crunch"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("plank"))
+        // v0.4.17 루미나 복부·코어 4종 중 3종은 v0.4.20부터 민트가 먼저고, 버드독은 테오가 먼저다.
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("crunch"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("leg_raise"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("bicycle_crunch"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("bird_dog"))
-        // v0.4.18 루미나 남은 10종도 테오가 앞선 캐릭터라 기본은 그대로 테오다.
+        // v0.4.18 루미나 남은 10종 중 6종은 v0.4.20부터 민트가 먼저고, 버피·그래이프바인·마운틴 클라이머·슈퍼맨은 테오가 먼저다.
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("burpee"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("chair_dips"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("dead_bug"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("chair_dips"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("dead_bug"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("grapevine_step"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("mountain_climber"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("pike_push_up"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("push_up"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("shoulder_tap"))
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("side_plank"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("pike_push_up"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("push_up"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("shoulder_tap"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("side_plank"))
         assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("superman"))
         assertNull(ExerciseVideoRegistry.defaultCharacterFor("없는운동"))
     }
@@ -224,7 +241,7 @@ class ExerciseVideoRegistryTest {
     @Test
     fun `세로 영상 이름은 실제로 들어 있는 영상과 같다`() {
         assertTrue(ExerciseVideoRegistry.portraitNames.all { it in ExerciseVideoRegistry.shippedNames })
-        assertEquals(84, ExerciseVideoRegistry.portraitNames.size)
+        assertEquals(94, ExerciseVideoRegistry.portraitNames.size)
         // 민트 스쿼트만 가로 16:9라 세로 목록에서 제외된다.
         assertFalse("mint_squat" in ExerciseVideoRegistry.portraitNames)
         assertTrue("mint_wide_squat" in ExerciseVideoRegistry.portraitNames)
@@ -240,6 +257,17 @@ class ExerciseVideoRegistryTest {
         assertTrue("mint_dumbbell_bent_over_row" in ExerciseVideoRegistry.portraitNames)
         assertTrue("mint_dumbbell_deadlift" in ExerciseVideoRegistry.portraitNames)
         assertTrue("mint_dumbbell_russian_twist" in ExerciseVideoRegistry.portraitNames)
+        // v0.4.20 민트 2차 10종도 모두 세로(720×1280)다.
+        assertTrue("mint_push_up" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_pike_push_up" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_chair_dips" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_plank" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_side_plank" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_shoulder_tap" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_crunch" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_bicycle_crunch" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_leg_raise" in ExerciseVideoRegistry.portraitNames)
+        assertTrue("mint_dead_bug" in ExerciseVideoRegistry.portraitNames)
         assertTrue("theo_squat" in ExerciseVideoRegistry.portraitNames)
         assertTrue("theo_push_up" in ExerciseVideoRegistry.portraitNames)
         assertTrue("theo_wide_squat" in ExerciseVideoRegistry.portraitNames)

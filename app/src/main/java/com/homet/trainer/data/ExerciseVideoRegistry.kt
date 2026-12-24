@@ -52,10 +52,10 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
-     * v0.4.19: 민트 1차 10종(사이드 런지·하이 니즈·월 싯·덤벨 스쿼트·덤벨 컬·덤벨 숄더 프레스·
-     * 덤벨 레터럴 레이즈·덤벨 벤트오버 로우·덤벨 데드리프트·덤벨 러시안 트위스트) 추가 — 민트 6종 → 16종.
+     * v0.4.20: 민트 2차 10종(푸시업·파이크 푸시업·체어 딥스·플랭크·사이드 플랭크·플랭크 숄더 탭·
+     * 크런치·바이시클 크런치·레그 레이즈·데드버그) 추가 — 민트 16종 → 26종.
      * 모두 Veo 5초·9:16 세로 원본을 루프로 잘라 넣었다(2D 셀 셰이딩 애니메이션 화풍).
-     * (v0.4.18: 민트 6종 · 루나 1종 · 테오 34종 · 루미나 34종 = 75종)
+     * (v0.4.19: 민트 1차 10종 추가 — 민트 16종 · 루나 1종 · 테오 34종 · 루미나 34종 = 85종)
      */
     val shippedNames: Set<String> = setOf(
         "mint_squat",
@@ -74,6 +74,16 @@ object ExerciseVideoRegistry {
         "mint_dumbbell_bent_over_row",
         "mint_dumbbell_deadlift",
         "mint_dumbbell_russian_twist",
+        "mint_push_up",
+        "mint_pike_push_up",
+        "mint_chair_dips",
+        "mint_plank",
+        "mint_side_plank",
+        "mint_shoulder_tap",
+        "mint_crunch",
+        "mint_bicycle_crunch",
+        "mint_leg_raise",
+        "mint_dead_bug",
         "luna_squat",
         "theo_squat",
         "theo_lunge",
@@ -165,6 +175,16 @@ object ExerciseVideoRegistry {
         "mint_dumbbell_bent_over_row",
         "mint_dumbbell_deadlift",
         "mint_dumbbell_russian_twist",
+        "mint_push_up",
+        "mint_pike_push_up",
+        "mint_chair_dips",
+        "mint_plank",
+        "mint_side_plank",
+        "mint_shoulder_tap",
+        "mint_crunch",
+        "mint_bicycle_crunch",
+        "mint_leg_raise",
+        "mint_dead_bug",
         "luna_squat",
         "theo_squat",
         "theo_lunge",
