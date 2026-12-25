@@ -241,9 +241,9 @@ class ExerciseVideoRegistryTest {
     @Test
     fun `세로 영상 이름은 실제로 들어 있는 영상과 같다`() {
         assertTrue(ExerciseVideoRegistry.portraitNames.all { it in ExerciseVideoRegistry.shippedNames })
-        assertEquals(94, ExerciseVideoRegistry.portraitNames.size)
-        // 민트 스쿼트만 가로 16:9라 세로 목록에서 제외된다.
-        assertFalse("mint_squat" in ExerciseVideoRegistry.portraitNames)
+        assertEquals(95, ExerciseVideoRegistry.portraitNames.size)
+        // v0.4.21부터 민트 스쿼트도 720×1280 세로(6초)라 95종 전부 세로 목록에 들어간다.
+        assertTrue("mint_squat" in ExerciseVideoRegistry.portraitNames)
         assertTrue("mint_wide_squat" in ExerciseVideoRegistry.portraitNames)
         assertTrue("mint_jumping_jack" in ExerciseVideoRegistry.portraitNames)
         // v0.4.19 민트 1차 10종은 모두 세로(720×1280)다.
