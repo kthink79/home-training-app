@@ -111,12 +111,21 @@ class DanceExerciseTest {
     }
 
     @Test
-    fun `댄스 4종 모두 영상 배지를 가지고 셔플 댄스는 테오와 루미나 영상이 있다`() {
+    fun `댄스 4종 모두 영상 배지를 가지고 네 댄스 모두 민트·테오·루미나 영상이 있다`() {
         assertTrue(ExerciseCatalog.dances.all { it.hasSampleVideo })
         // 기본 캐릭터는 목록(mint·luna·theo·lumina)에서 영상을 가진 첫 캐릭터다.
-        assertEquals("theo", ExerciseVideoRegistry.defaultCharacterFor("shuffle_dance"))
+        // v0.4.24부터 민트도 댄스 4종(바운스 카디오·그래이프바인·리듬 스텝 터치·셔플)을 가져 기본이 민트다.
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("shuffle_dance"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("bounce_cardio_dance"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("grapevine_step"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("rhythm_step_touch"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "shuffle_dance"))
         assertTrue(ExerciseVideoRegistry.hasShippedVideo("theo", "shuffle_dance"))
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("mint", "shuffle_dance"))
+        assertEquals(
+            "mint_shuffle_dance",
+            ExerciseVideoRegistry.resolve("mint", "shuffle_dance", ExerciseVideoRegistry.shippedNames)
+        )
         assertEquals(
             "lumina_shuffle_dance",
             ExerciseVideoRegistry.resolve("lumina", "shuffle_dance", ExerciseVideoRegistry.shippedNames)

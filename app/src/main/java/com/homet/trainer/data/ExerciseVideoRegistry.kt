@@ -52,6 +52,9 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 빌드에 실제로 들어 있는 영상 리소스 이름(리소스 이름 = 확장자를 뺀 파일명).
+     * v0.4.24: 민트 마지막 미제작 8종(버드독·슈퍼맨·버피·마운틴 클라이머 6초, 바운스 카디오 댄스·
+     * 그래이프바인 스텝·리듬 스텝 터치·셔플 댄스 10초)을 새로 추가 — 민트 26종 → 34종(34/34 100% 완성),
+     * 영상 95종 → 103종(전부 세로 720×1280·24fps·무음 H.264).
      * v0.4.21: 민트 1차 9종(스쿼트·와이드 스쿼트·런지·사이드 런지·카프 레이즈·글루트 브릿지·
      * 점핑잭·하이 니즈·월 싯)을 새 길이 기준(일반 6초 / 월 싯 홀드 5초, 억지로 자르지 않은
      * 완전한 동작)의 세로 720×1280·24fps·무음 H.264로 교체했다(영상 수 95종 그대로).
@@ -88,6 +91,14 @@ object ExerciseVideoRegistry {
         "mint_bicycle_crunch",
         "mint_leg_raise",
         "mint_dead_bug",
+        "mint_bird_dog",
+        "mint_superman",
+        "mint_burpee",
+        "mint_mountain_climber",
+        "mint_bounce_cardio_dance",
+        "mint_grapevine_step",
+        "mint_rhythm_step_touch",
+        "mint_shuffle_dance",
         "luna_squat",
         "theo_squat",
         "theo_lunge",
@@ -161,7 +172,7 @@ object ExerciseVideoRegistry {
 
     /**
      * 세로(9:16)로 찍힌 영상 이름. 가로 16:9 카드에 넣으면 인물이 작아지므로
-     * 화면은 이 영상들만 세로 카드로 보여 준다. (v0.4.21부터 95종 전부 세로 — 민트 스쿼트 포함)
+     * 화면은 이 영상들만 세로 카드로 보여 준다. (v0.4.21부터 전부 세로 — v0.4.24 기준 103종)
      */
     val portraitNames: Set<String> = setOf(
         "mint_squat",
@@ -190,6 +201,14 @@ object ExerciseVideoRegistry {
         "mint_bicycle_crunch",
         "mint_leg_raise",
         "mint_dead_bug",
+        "mint_bird_dog",
+        "mint_superman",
+        "mint_burpee",
+        "mint_mountain_climber",
+        "mint_bounce_cardio_dance",
+        "mint_grapevine_step",
+        "mint_rhythm_step_touch",
+        "mint_shuffle_dance",
         "luna_squat",
         "theo_squat",
         "theo_lunge",
