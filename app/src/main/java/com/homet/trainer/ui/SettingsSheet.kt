@@ -193,7 +193,7 @@ fun SettingsSheet(
 
             Spacer(Modifier.height(20.dp))
             Text(
-                text = "홈트 코치 v0.4.22 · 운동 34종(맨몸 27 · 아령 7) · 영상 95종 · 코치 4명",
+                text = "홈트 코치 v0.4.23 · 운동 34종(맨몸 27 · 아령 7) · 영상 95종 · 코치 4명",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted
             )
