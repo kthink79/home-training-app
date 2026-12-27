@@ -12,8 +12,8 @@ android {
         applicationId = "com.homet.trainer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "0.4.27"
+        versionCode = 32
+        versionName = "0.4.28"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
