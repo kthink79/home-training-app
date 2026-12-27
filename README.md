@@ -3,7 +3,7 @@
 집에서 맨몸·아령으로 하는 홈트레이닝을 도와주는 안드로이드 앱입니다.
 운동 영상(또는 모션 가이드)을 보며 세트·횟수를 자동으로 세고, 캐릭터 코치가 한국어 음성으로 응원합니다.
 
-- 버전: **v0.4.28** (versionCode 32) — 테오 최종 8종(6초·10초) 교체, 테오 34/34 완성(영상 103종)
+- 버전: **v0.4.29** (versionCode 33) — 코치 선택 UI를 민트·테오 2명으로 정리(루미나·루나 영상은 앱에 보존)
 - 기술: Kotlin + Jetpack Compose + Material 3, minSdk 26 / targetSdk 35
 - 패키지: `com.homet.trainer`
 
@@ -17,6 +17,17 @@
 | 📅 기록 | **월간 출석 캘린더**, 이번 주 출석, **연속 운동 일수(스트릭)**, **부위별 밸런스(최근 30일)**, 오늘·이번 달·누적 예상 kcal |
 
 네 탭 모두 오른쪽 위 ⚙️ 하나로 **설정 시트**(준비 카운트다운 · 메트로놈 · 체중 · **영상 관리** · 버전)를 연다.
+
+## v0.4.29 변경 내용 — 코치 선택 UI를 민트·테오 2명으로 정리 (루미나·루나 영상은 보존)
+
+사용자 요청("영상은 테오, 민트로만 하면 될거 같아" · "둘만 보이게 정리해줘")에 따라 코치 선택지를 **민트·테오 2명만** 보이도록 정리했다. 루미나·루나의 데이터와 `res/raw/lumina_*.mp4`(34종)·`luna_squat.mp4`(1종) 영상 파일은 삭제하지 않고 그대로 두어 나중에 다시 노출하거나 raw에서 빼기가 쉽다.
+
+- `TrainerCharacters.selectable`(노출 목록: 민트·테오)을 새로 두고, 내부 전체 카탈로그(`all`: 민트·루나·테오·루미나)와 분리했다. 화면 선택지가 쓰는 곳을 전부 `selectable`로 바꿨다 — `SetupSheet.kt`(운동 설정 시트 코치 카드), `RoutineScreen.kt`(루틴 시작 시트 코치 칩), `VideoManagerScreen.kt`(캐릭터별 영상 연결 칩). 홈 헤더 부제(`HomeScreen.kt`)의 "코치 4명" 표기도 `selectable.size`(2명)로 바로잡았다.
+- `TrainerCharacters.byId(id)`는 노출 목록에서만 찾고, 없으면 노출 코치 첫 번째(민트, 역할 '기본 코치')로 폴백한다. 이어하기(`ResumeState.characterId`)에 저장돼 있던 `lumina`·`luna`도 앱을 열면 자동으로 민트로 이어진다.
+- `ExerciseVideoRegistry.defaultCharacterFor()`는 노출 코치(민트·테오) 중에서만 고른다. 두 코치 모두 34종 전부 영상을 가져 기본 선택은 민트로 유지된다.
+- 영상 관리 화면의 파일 이름 자동 매칭(`VideoNaming.parse`)은 보존된 `lumina_*`·`luna_*` 사용자 영상도 계속 인식하도록 내부 전체 id 목록을 쓴다.
+- 설정 시트 버전 문구를 `코치 2명(민트·테오)`로 고쳤다. `shippedNames`·`portraitNames`(영상 103종·세로 103종)와 `res/raw` 파일은 그대로다.
+- 단위 테스트 171건 통과(+3: 노출 코치 2명, 루미나·루나 id 폴백, 기본 캐릭터가 노출 코치 중에서만 선택됨).
 
 ## v0.4.28 변경 내용 — 테오 최종 8종(6초·10초) 완전 동작으로 교체 (테오 34/34 100% 완성)
 
@@ -708,7 +719,7 @@ res/raw/theo_plank.mp4
 ```
 
 - 세로(9:16) 영상은 `ExerciseVideoRegistry.portraitNames` 에 이름을 넣으면 훈련 화면이 세로 카드로 크게 보여 줍니다.
-- 캐릭터 id: `mint`, `luna`, `theo`, `lumina` (`data/TrainerCharacter.kt`)
+- 캐릭터 id: `mint`, `luna`, `theo`, `lumina` (`data/TrainerCharacter.kt`) — v0.4.29부터 화면에 노출하는 코치는 `mint`, `theo` 2명(`TrainerCharacters.selectable`)뿐이고, `luna`·`lumina`는 데이터와 영상만 보존합니다.
 - 운동 id: `squat`, `lunge`, `glute_bridge`, `calf_raise`, `wide_squat`, `wall_sit`, `side_lunge`,
   `push_up`, `pike_push_up`, `superman`, `chair_dips`, `shoulder_tap`,
   `crunch`, `leg_raise`, `plank`, `bicycle_crunch`, `bird_dog`, `dead_bug`, `side_plank`,
@@ -726,7 +737,7 @@ res/raw/theo_plank.mp4
 # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-- 단위 테스트: **168건** (v0.4.6은 UI·메뉴 정리만이라 건수 변화 없음. 168건 그대로 통과) (운동 목록·루틴 코덱·코스 상태 머신·칼로리·스트릭/캘린더 집계·영상 이름 규칙·모션 포즈 + v0.3.0의 벽시계 타이머·알림 문구·30일 챌린지 계산·이어하기 직렬화·음성 안내·영상 용량 점검 + v0.4.0의 캐릭터 4명·영상 목록·샘플 영상 + v0.4.4의 11종 카탈로그)
+- 단위 테스트: **171건** (v0.4.29에서 노출 코치 2명·폴백·기본 캐릭터 테스트 3건 추가) (운동 목록·루틴 코덱·코스 상태 머신·칼로리·스트릭/캘린더 집계·영상 이름 규칙·모션 포즈 + v0.3.0의 벽시계 타이머·알림 문구·30일 챌린지 계산·이어하기 직렬화·음성 안내·영상 용량 점검 + v0.4.0의 캐릭터 4명·영상 목록·샘플 영상 + v0.4.4의 11종 카탈로그)
 - 디버그 키: `app/debug.keystore` (SHA-256 `1C:DB:4F:63…`, 기존 SLG·TCG·기록장·게임통과 같은 키)
 
 ## 구조

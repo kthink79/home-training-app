@@ -68,9 +68,9 @@ fun SetupSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = androidx.compose.ui.platform.LocalContext.current
-    // 이 종목 영상이 들어 있는 캐릭터를 먼저 보여 준다(예: 셔플 댄스 → 루미나 영상).
+    // 이 종목 영상이 들어 있는 노출 코치를 먼저 고른다(민트·테오 2명 중 첫 번째).
     var characterId by remember {
-        mutableStateOf(ExerciseVideoRegistry.defaultCharacterFor(exercise.id) ?: TrainerCharacters.mint.id)
+        mutableStateOf(ExerciseVideoRegistry.defaultCharacterFor(exercise.id) ?: TrainerCharacters.selectable.first().id)
     }
     var sets by remember { mutableIntStateOf(3) }
     var reps by remember { mutableIntStateOf(exercise.defaultReps.coerceIn(SessionConfig.MIN_REPS, SessionConfig.MAX_REPS)) }
@@ -177,7 +177,7 @@ fun SetupSheet(
             SectionLabel("코치 캐릭터")
             Spacer(Modifier.height(10.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(TrainerCharacters.all, key = { it.id }) { c ->
+                items(TrainerCharacters.selectable, key = { it.id }) { c ->
                     CharacterCard(
                         character = c,
                         selected = c.id == character.id,

@@ -82,7 +82,7 @@ fun VideoManagerScreen(
     val store = remember { CustomVideoStore(context) }
     val scope = rememberCoroutineScope()
     var localToken by remember { mutableIntStateOf(0) }
-    var characterId by remember { mutableStateOf(TrainerCharacters.mint.id) }
+    var characterId by remember { mutableStateOf(TrainerCharacters.selectable.first().id) }
     val character: TrainerCharacter = TrainerCharacters.byId(characterId)
 
     var message by remember { mutableStateOf<String?>(null) }
@@ -99,10 +99,12 @@ fun VideoManagerScreen(
     var importTotalCount by remember { mutableIntStateOf(0) }
     val importing = importingName != null
 
-    val characters = remember { TrainerCharacters.all }
+    // 선택 칩은 노출 코치(민트·테오)만 보여 주되, 파일 이름 자동 매칭은 보존된 루나·루미나 영상도
+    // 알아보도록 내부 전체 id 를 쓴다.
+    val characters = remember { TrainerCharacters.selectable }
     val exercises = remember { ExerciseCatalog.all }
     val exerciseIds = remember { exercises.map { it.id }.toSet() }
-    val characterIds = remember { characters.map { it.id }.toSet() }
+    val characterIds = remember { TrainerCharacters.all.map { it.id }.toSet() }
 
     /** 용량 확인 → IO 복사 → 결과 문구. */
     fun importOne(uri: Uri, target: File, label: String, onDone: (Boolean) -> Unit) {

@@ -256,7 +256,7 @@ fun RoutineStartSheet(
     onStart: (TrainerCharacter) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var characterId by remember { mutableStateOf(TrainerCharacters.mint.id) }
+    var characterId by remember { mutableStateOf(TrainerCharacters.selectable.first().id) }
     val character = TrainerCharacters.byId(characterId)
     val accent = accentColor(character.accent)
 
@@ -308,7 +308,7 @@ fun RoutineStartSheet(
             SectionLabel("코치 캐릭터")
             Spacer(Modifier.height(10.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(TrainerCharacters.all, key = { it.id }) { c ->
+                items(TrainerCharacters.selectable, key = { it.id }) { c ->
                     CharacterChip(character = c, selected = c.id == character.id, onClick = { characterId = c.id })
                 }
             }

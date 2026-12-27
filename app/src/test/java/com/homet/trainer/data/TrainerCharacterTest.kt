@@ -21,13 +21,33 @@ class TrainerCharacterTest {
     }
 
     @Test
+    fun `노출 코치는 민트·테오 2명뿐이다`() {
+        assertEquals(listOf("mint", "theo"), TrainerCharacters.selectable.map { it.id })
+        assertTrue(TrainerCharacters.selectable.all { it.id == "mint" || it.id == "theo" })
+        assertTrue(TrainerCharacters.selectable.none { it.id == "luna" || it.id == "lumina" })
+        // 루나·루미나는 데이터로만 보존한다(영상·멘트 삭제 금지).
+        assertTrue(TrainerCharacters.all.any { it.id == "luna" })
+        assertTrue(TrainerCharacters.all.any { it.id == "lumina" })
+    }
+
+    @Test
+    fun `노출되지 않는 코치 id는 노출 코치로 폴백한다`() {
+        val fallback = TrainerCharacters.selectable.first().id
+        assertEquals(fallback, TrainerCharacters.byId("lumina").id)
+        assertEquals(fallback, TrainerCharacters.byId("luna").id)
+        assertEquals("mint", TrainerCharacters.byId("mint").id)
+        assertEquals("theo", TrainerCharacters.byId("theo").id)
+        assertTrue(TrainerCharacters.byId("lumina").id in setOf("mint", "theo"))
+    }
+
+    @Test
     fun `루미나 카드는 밸런스 코치로 채워져 있다`() {
         val lumina = TrainerCharacters.lumina
         assertEquals("루미나", lumina.name)
         assertEquals("✨", lumina.emoji)
         assertEquals("밸런스", lumina.role.split("·").first())
         assertTrue(lumina.hasVideo)
-        assertEquals(lumina, TrainerCharacters.byId("lumina"))
+        assertEquals(lumina, TrainerCharacters.all.first { it.id == "lumina" })
     }
 
     @Test

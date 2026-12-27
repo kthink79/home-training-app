@@ -47,6 +47,7 @@ import com.homet.trainer.data.Equipment
 import com.homet.trainer.data.Exercise
 import com.homet.trainer.data.ExerciseCatalog
 import com.homet.trainer.data.MuscleGroup
+import com.homet.trainer.data.TrainerCharacters
 import com.homet.trainer.data.WorkoutRecords
 import com.homet.trainer.data.WorkoutStats
 import com.homet.trainer.session.ResumeState
@@ -109,7 +110,7 @@ fun HomeScreen(
         fullWidthItem {
             TabHeader(
                 title = "홈트 코치",
-                subtitle = "부위별 ${ExerciseCatalog.totalCount}종 · 코치 4명",
+                subtitle = "부위별 ${ExerciseCatalog.totalCount}종 · 코치 ${TrainerCharacters.selectable.size}명",
                 onOpenSettings = onOpenSettings
             )
         }

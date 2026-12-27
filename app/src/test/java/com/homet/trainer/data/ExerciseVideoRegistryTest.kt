@@ -201,8 +201,8 @@ class ExerciseVideoRegistryTest {
             "theo_shuffle_dance",
             ExerciseVideoRegistry.resolve("theo", "shuffle_dance", ExerciseVideoRegistry.shippedNames)
         )
-        // 기본 캐릭터는 목록(mint·luna·theo·lumina)에서 영상이 있는 첫 캐릭터다.
-        // v0.4.24부터 민트도 셔플 댄스 영상을 가져 기본이 민트로 바뀌었다.
+        // 기본 캐릭터는 노출 코치 목록(민트·테오, v0.4.29부터)에서 영상이 있는 첫 캐릭터다.
+        // v0.4.24부터 민트가 먼저 영상을 가져 기본은 민트다.
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("shuffle_dance"))
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("squat"))
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("plank"))
@@ -245,6 +245,17 @@ class ExerciseVideoRegistryTest {
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("side_plank"))
         assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("superman"))
         assertNull(ExerciseVideoRegistry.defaultCharacterFor("없는운동"))
+    }
+
+    @Test
+    fun `기본 캐릭터는 노출 코치 민트·테오 중에서만 고른다`() {
+        ExerciseCatalog.all.forEach { exercise ->
+            val id = ExerciseVideoRegistry.defaultCharacterFor(exercise.id)
+            assertTrue("${exercise.id} 기본 캐릭터=$id", id == null || id == "mint" || id == "theo")
+        }
+        // 루나·루미나는 영상이 남아 있어도 기본 캐릭터로 뽑지 않는다.
+        assertTrue(ExerciseVideoRegistry.hasShippedVideo("lumina", "squat"))
+        assertEquals("mint", ExerciseVideoRegistry.defaultCharacterFor("squat"))
     }
 
     @Test

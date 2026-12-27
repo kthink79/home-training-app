@@ -118,10 +118,24 @@ object TrainerCharacters {
         )
     )
 
+    /**
+     * 코치 선택 화면에 노출하는 목록(v0.4.29부터 민트·테오 2명만).
+     * 루나·루미나는 데이터와 영상(res/raw)만 보존하고 화면에는 보여 주지 않는다.
+     */
+    val selectable: List<TrainerCharacter> = listOf(mint, theo)
+
+    /**
+     * 내부 전체 카탈로그(노출하지 않는 루나·루미나 포함 — 영상·멘트 데이터 보존용).
+     * 화면의 선택지에는 [selectable]을 쓴다.
+     */
     val all: List<TrainerCharacter> = listOf(mint, luna, theo, lumina)
 
-    fun byId(id: String): TrainerCharacter = all.firstOrNull { it.id == id } ?: mint
+    /**
+     * 노출 목록([selectable])에서 id로 찾는다.
+     * 저장돼 있던 `lumina`·`luna`·알 수 없는 id는 노출 코치의 첫 번째(민트)로 폴백한다.
+     */
+    fun byId(id: String): TrainerCharacter = selectable.firstOrNull { it.id == id } ?: selectable.first()
 
-    /** 앱에 실제 영상이 있는 캐릭터(전원). */
+    /** 앱에 실제 영상이 있는 캐릭터(전원, 내부 카탈로그 기준). */
     val withVideo: List<TrainerCharacter> = all.filter { it.hasVideo }
 }

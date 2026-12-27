@@ -316,11 +316,12 @@ object ExerciseVideoRegistry {
 
     /**
      * 이 종목 영상이 들어 있는 첫 캐릭터 id(설정 시트 기본 캐릭터 선택용).
-     * 예: 체어 딥스 → 테오, 스쿼트 → 민트. 영상이 있는 캐릭터가 없으면 null.
-     * v0.4.12부터 셔플 댄스는 테오·루미나 둘 다 영상이 있어 목록 순서상 테오가 기본이 된다.
+     * 예: 스쿼트 → 민트. 영상이 있는 캐릭터가 없으면 null.
+     * v0.4.29부터 코치 선택지가 민트·테오 2명뿐이므로 노출 목록(`TrainerCharacters.selectable`)에서만
+     * 고른다(루미나·루나는 영상이 남아 있어도 기본으로 뽑지 않는다).
      */
     fun defaultCharacterFor(exerciseId: String): String? =
-        TrainerCharacters.all.firstOrNull { hasShippedVideo(it.id, exerciseId) }?.id
+        TrainerCharacters.selectable.firstOrNull { hasShippedVideo(it.id, exerciseId) }?.id
 
     /** 사용자 영상까지 포함해 실제 재생할 출처를 고른다. */
     fun resolveSource(
